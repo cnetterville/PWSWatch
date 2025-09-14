@@ -1,0 +1,1092 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		E9F0444D2E69FE08001E4538 /* PWSWatchShared.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = E9F044422E69FE07001E4538 /* PWSWatchShared.framework */; };
+		E9F044942E6A110F001E4538 /* PWSWatchShared.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = E9F044422E69FE07001E4538 /* PWSWatchShared.framework */; };
+		E9F044972E6A113C001E4538 /* PWSWatch Watch App.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = E9ECB9AF2E607911000D68E7 /* PWSWatch Watch App.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		E9ECB9BD2E607912000D68E7 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = E9ECB9A72E607911000D68E7 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = E9ECB9AE2E607911000D68E7;
+			remoteInfo = "PWSWatch Watch App";
+		};
+		E9ECB9C72E607912000D68E7 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = E9ECB9A72E607911000D68E7 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = E9ECB9AE2E607911000D68E7;
+			remoteInfo = "PWSWatch Watch App";
+		};
+		E9F0444E2E69FE08001E4538 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = E9ECB9A72E607911000D68E7 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = E9F044412E69FE07001E4538;
+			remoteInfo = PWSWatchShared;
+		};
+		E9F044982E6A113C001E4538 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = E9ECB9A72E607911000D68E7 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = E9ECB9AE2E607911000D68E7;
+			remoteInfo = "PWSWatch Watch App";
+		};
+		E9F0449B2E6A1146001E4538 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = E9ECB9A72E607911000D68E7 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = E9ECB9AE2E607911000D68E7;
+			remoteInfo = "PWSWatch Watch App";
+		};
+		E9F0449D2E6A115B001E4538 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = E9ECB9A72E607911000D68E7 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = E9ECB9AE2E607911000D68E7;
+			remoteInfo = "PWSWatch Watch App";
+		};
+		E9F0449F2E6A11B8001E4538 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = E9ECB9A72E607911000D68E7 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = E9ECB9AE2E607911000D68E7;
+			remoteInfo = "PWSWatch Watch App";
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		E9F0449A2E6A113C001E4538 /* Embed Watch Content */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "$(CONTENTS_FOLDER_PATH)/Watch";
+			dstSubfolderSpec = 16;
+			files = (
+				E9F044972E6A113C001E4538 /* PWSWatch Watch App.app in Embed Watch Content */,
+			);
+			name = "Embed Watch Content";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		E9ECB9AF2E607911000D68E7 /* PWSWatch Watch App.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "PWSWatch Watch App.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		E9ECB9BC2E607912000D68E7 /* PWSWatch Watch AppTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "PWSWatch Watch AppTests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
+		E9ECB9C62E607912000D68E7 /* PWSWatch Watch AppUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "PWSWatch Watch AppUITests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
+		E9F044422E69FE07001E4538 /* PWSWatchShared.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = PWSWatchShared.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		E9F0444C2E69FE08001E4538 /* PWSWatchSharedTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PWSWatchSharedTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		E9F044602E69FE5B001E4538 /* PWSWatch iOS App.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "PWSWatch iOS App.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		E9F044912E6A09E7001E4538 /* Exceptions for "PWSWatch Watch App" folder in "PWSWatch Watch App" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = E9ECB9AE2E607911000D68E7 /* PWSWatch Watch App */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		E9ECB9B12E607911000D68E7 /* PWSWatch Watch App */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				E9F044912E6A09E7001E4538 /* Exceptions for "PWSWatch Watch App" folder in "PWSWatch Watch App" target */,
+			);
+			path = "PWSWatch Watch App";
+			sourceTree = "<group>";
+		};
+		E9ECB9BF2E607912000D68E7 /* PWSWatch Watch AppTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = "PWSWatch Watch AppTests";
+			sourceTree = "<group>";
+		};
+		E9ECB9C92E607912000D68E7 /* PWSWatch Watch AppUITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = "PWSWatch Watch AppUITests";
+			sourceTree = "<group>";
+		};
+		E9F044432E69FE07001E4538 /* PWSWatchShared */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = PWSWatchShared;
+			sourceTree = "<group>";
+		};
+		E9F044502E69FE08001E4538 /* PWSWatchSharedTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = PWSWatchSharedTests;
+			sourceTree = "<group>";
+		};
+		E9F044612E69FE5B001E4538 /* PWSWatch iOS App */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = "PWSWatch iOS App";
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		E9ECB9AC2E607911000D68E7 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E9ECB9B92E607912000D68E7 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E9ECB9C32E607912000D68E7 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E9F0443F2E69FE07001E4538 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E9F044492E69FE08001E4538 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E9F0444D2E69FE08001E4538 /* PWSWatchShared.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E9F0445D2E69FE5B001E4538 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E9F044942E6A110F001E4538 /* PWSWatchShared.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		E9ECB9A62E607911000D68E7 = {
+			isa = PBXGroup;
+			children = (
+				E9ECB9B12E607911000D68E7 /* PWSWatch Watch App */,
+				E9ECB9BF2E607912000D68E7 /* PWSWatch Watch AppTests */,
+				E9ECB9C92E607912000D68E7 /* PWSWatch Watch AppUITests */,
+				E9F044432E69FE07001E4538 /* PWSWatchShared */,
+				E9F044502E69FE08001E4538 /* PWSWatchSharedTests */,
+				E9F044612E69FE5B001E4538 /* PWSWatch iOS App */,
+				E9F0447B2E69FFE2001E4538 /* Frameworks */,
+				E9ECB9B02E607911000D68E7 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		E9ECB9B02E607911000D68E7 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				E9ECB9AF2E607911000D68E7 /* PWSWatch Watch App.app */,
+				E9ECB9BC2E607912000D68E7 /* PWSWatch Watch AppTests.xctest */,
+				E9ECB9C62E607912000D68E7 /* PWSWatch Watch AppUITests.xctest */,
+				E9F044422E69FE07001E4538 /* PWSWatchShared.framework */,
+				E9F0444C2E69FE08001E4538 /* PWSWatchSharedTests.xctest */,
+				E9F044602E69FE5B001E4538 /* PWSWatch iOS App.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		E9F0447B2E69FFE2001E4538 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXHeadersBuildPhase section */
+		E9F0443D2E69FE07001E4538 /* Headers */ = {
+			isa = PBXHeadersBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXHeadersBuildPhase section */
+
+/* Begin PBXNativeTarget section */
+		E9ECB9AE2E607911000D68E7 /* PWSWatch Watch App */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = E9ECB9D02E607912000D68E7 /* Build configuration list for PBXNativeTarget "PWSWatch Watch App" */;
+			buildPhases = (
+				E9ECB9AB2E607911000D68E7 /* Sources */,
+				E9ECB9AC2E607911000D68E7 /* Frameworks */,
+				E9ECB9AD2E607911000D68E7 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				E9ECB9B12E607911000D68E7 /* PWSWatch Watch App */,
+			);
+			name = "PWSWatch Watch App";
+			packageProductDependencies = (
+			);
+			productName = "PWSWatch Watch App";
+			productReference = E9ECB9AF2E607911000D68E7 /* PWSWatch Watch App.app */;
+			productType = "com.apple.product-type.application";
+		};
+		E9ECB9BB2E607912000D68E7 /* PWSWatch Watch AppTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = E9ECB9D32E607912000D68E7 /* Build configuration list for PBXNativeTarget "PWSWatch Watch AppTests" */;
+			buildPhases = (
+				E9ECB9B82E607912000D68E7 /* Sources */,
+				E9ECB9B92E607912000D68E7 /* Frameworks */,
+				E9ECB9BA2E607912000D68E7 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				E9ECB9BE2E607912000D68E7 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				E9ECB9BF2E607912000D68E7 /* PWSWatch Watch AppTests */,
+			);
+			name = "PWSWatch Watch AppTests";
+			packageProductDependencies = (
+			);
+			productName = "PWSWatch Watch AppTests";
+			productReference = E9ECB9BC2E607912000D68E7 /* PWSWatch Watch AppTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		E9ECB9C52E607912000D68E7 /* PWSWatch Watch AppUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = E9ECB9D62E607912000D68E7 /* Build configuration list for PBXNativeTarget "PWSWatch Watch AppUITests" */;
+			buildPhases = (
+				E9ECB9C22E607912000D68E7 /* Sources */,
+				E9ECB9C32E607912000D68E7 /* Frameworks */,
+				E9ECB9C42E607912000D68E7 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				E9ECB9C82E607912000D68E7 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				E9ECB9C92E607912000D68E7 /* PWSWatch Watch AppUITests */,
+			);
+			name = "PWSWatch Watch AppUITests";
+			packageProductDependencies = (
+			);
+			productName = "PWSWatch Watch AppUITests";
+			productReference = E9ECB9C62E607912000D68E7 /* PWSWatch Watch AppUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		E9F044412E69FE07001E4538 /* PWSWatchShared */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = E9F044572E69FE08001E4538 /* Build configuration list for PBXNativeTarget "PWSWatchShared" */;
+			buildPhases = (
+				E9F0443D2E69FE07001E4538 /* Headers */,
+				E9F0443E2E69FE07001E4538 /* Sources */,
+				E9F0443F2E69FE07001E4538 /* Frameworks */,
+				E9F044402E69FE07001E4538 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				E9F044432E69FE07001E4538 /* PWSWatchShared */,
+			);
+			name = PWSWatchShared;
+			packageProductDependencies = (
+			);
+			productName = PWSWatchShared;
+			productReference = E9F044422E69FE07001E4538 /* PWSWatchShared.framework */;
+			productType = "com.apple.product-type.framework";
+		};
+		E9F0444B2E69FE08001E4538 /* PWSWatchSharedTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = E9F044582E69FE08001E4538 /* Build configuration list for PBXNativeTarget "PWSWatchSharedTests" */;
+			buildPhases = (
+				E9F044482E69FE08001E4538 /* Sources */,
+				E9F044492E69FE08001E4538 /* Frameworks */,
+				E9F0444A2E69FE08001E4538 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				E9F0444F2E69FE08001E4538 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				E9F044502E69FE08001E4538 /* PWSWatchSharedTests */,
+			);
+			name = PWSWatchSharedTests;
+			packageProductDependencies = (
+			);
+			productName = PWSWatchSharedTests;
+			productReference = E9F0444C2E69FE08001E4538 /* PWSWatchSharedTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		E9F0445F2E69FE5B001E4538 /* PWSWatch iOS App */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = E9F044682E69FE5C001E4538 /* Build configuration list for PBXNativeTarget "PWSWatch iOS App" */;
+			buildPhases = (
+				E9F0445C2E69FE5B001E4538 /* Sources */,
+				E9F0445D2E69FE5B001E4538 /* Frameworks */,
+				E9F0445E2E69FE5B001E4538 /* Resources */,
+				E9F0449A2E6A113C001E4538 /* Embed Watch Content */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				E9F044992E6A113C001E4538 /* PBXTargetDependency */,
+				E9F0449C2E6A1146001E4538 /* PBXTargetDependency */,
+				E9F0449E2E6A115B001E4538 /* PBXTargetDependency */,
+				E9F044A02E6A11B8001E4538 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				E9F044612E69FE5B001E4538 /* PWSWatch iOS App */,
+			);
+			name = "PWSWatch iOS App";
+			packageProductDependencies = (
+			);
+			productName = "PWSWatch iOS App";
+			productReference = E9F044602E69FE5B001E4538 /* PWSWatch iOS App.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		E9ECB9A72E607911000D68E7 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1640;
+				LastUpgradeCheck = 2600;
+				TargetAttributes = {
+					E9ECB9AE2E607911000D68E7 = {
+						CreatedOnToolsVersion = 16.4;
+					};
+					E9ECB9BB2E607912000D68E7 = {
+						CreatedOnToolsVersion = 16.4;
+						TestTargetID = E9ECB9AE2E607911000D68E7;
+					};
+					E9ECB9C52E607912000D68E7 = {
+						CreatedOnToolsVersion = 16.4;
+						TestTargetID = E9ECB9AE2E607911000D68E7;
+					};
+					E9F044412E69FE07001E4538 = {
+						CreatedOnToolsVersion = 16.4;
+					};
+					E9F0444B2E69FE08001E4538 = {
+						CreatedOnToolsVersion = 16.4;
+					};
+					E9F0445F2E69FE5B001E4538 = {
+						CreatedOnToolsVersion = 16.4;
+					};
+				};
+			};
+			buildConfigurationList = E9ECB9AA2E607911000D68E7 /* Build configuration list for PBXProject "PWSWatch" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = E9ECB9A62E607911000D68E7;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = E9ECB9B02E607911000D68E7 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				E9ECB9AE2E607911000D68E7 /* PWSWatch Watch App */,
+				E9ECB9BB2E607912000D68E7 /* PWSWatch Watch AppTests */,
+				E9ECB9C52E607912000D68E7 /* PWSWatch Watch AppUITests */,
+				E9F044412E69FE07001E4538 /* PWSWatchShared */,
+				E9F0444B2E69FE08001E4538 /* PWSWatchSharedTests */,
+				E9F0445F2E69FE5B001E4538 /* PWSWatch iOS App */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		E9ECB9AD2E607911000D68E7 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E9ECB9BA2E607912000D68E7 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E9ECB9C42E607912000D68E7 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E9F044402E69FE07001E4538 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E9F0444A2E69FE08001E4538 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E9F0445E2E69FE5B001E4538 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		E9ECB9AB2E607911000D68E7 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E9ECB9B82E607912000D68E7 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E9ECB9C22E607912000D68E7 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E9F0443E2E69FE07001E4538 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E9F044482E69FE08001E4538 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E9F0445C2E69FE5B001E4538 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		E9ECB9BE2E607912000D68E7 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = E9ECB9AE2E607911000D68E7 /* PWSWatch Watch App */;
+			targetProxy = E9ECB9BD2E607912000D68E7 /* PBXContainerItemProxy */;
+		};
+		E9ECB9C82E607912000D68E7 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = E9ECB9AE2E607911000D68E7 /* PWSWatch Watch App */;
+			targetProxy = E9ECB9C72E607912000D68E7 /* PBXContainerItemProxy */;
+		};
+		E9F0444F2E69FE08001E4538 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = E9F044412E69FE07001E4538 /* PWSWatchShared */;
+			targetProxy = E9F0444E2E69FE08001E4538 /* PBXContainerItemProxy */;
+		};
+		E9F044992E6A113C001E4538 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = E9ECB9AE2E607911000D68E7 /* PWSWatch Watch App */;
+			targetProxy = E9F044982E6A113C001E4538 /* PBXContainerItemProxy */;
+		};
+		E9F0449C2E6A1146001E4538 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = E9ECB9AE2E607911000D68E7 /* PWSWatch Watch App */;
+			targetProxy = E9F0449B2E6A1146001E4538 /* PBXContainerItemProxy */;
+		};
+		E9F0449E2E6A115B001E4538 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = E9ECB9AE2E607911000D68E7 /* PWSWatch Watch App */;
+			targetProxy = E9F0449D2E6A115B001E4538 /* PBXContainerItemProxy */;
+		};
+		E9F044A02E6A11B8001E4538 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = E9ECB9AE2E607911000D68E7 /* PWSWatch Watch App */;
+			targetProxy = E9F0449F2E6A11B8001E4538 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		E9ECB9CE2E607912000D68E7 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEAD_CODE_STRIPPING = YES;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = 88WW82MVFX;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				INFOPLIST_FILE = "PWSWatch Watch App/Info.plist";
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		E9ECB9CF2E607912000D68E7 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEAD_CODE_STRIPPING = YES;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = 88WW82MVFX;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				INFOPLIST_FILE = "PWSWatch Watch App/Info.plist";
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_COMPILATION_MODE = wholemodule;
+			};
+			name = Release;
+		};
+		E9ECB9D12E607912000D68E7 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = "PWSWatch Watch App/PWSWatch Watch App.entitlements";
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 88WW82MVFX;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "";
+				INFOPLIST_KEY_CFBundleDisplayName = PWSWatch;
+				INFOPLIST_KEY_CLKComplicationPrincipalClass = PWSWatch_Watch_App.ComplicationController;
+				INFOPLIST_KEY_CLKComplicationSupportedFamilies = "CLKComplicationFamilyModularSmall CLKComplicationFamilyModularLarge CLKComplicationFamilyUtilitarianSmall CLKComplicationFamilyUtilitarianSmallFlat CLKComplicationFamilyUtilitarianLarge CLKComplicationFamilyCircularSmall CLKComplicationFamilyExtraLarge CLKComplicationFamilyGraphicCorner CLKComplicationFamilyGraphicBezel CLKComplicationFamilyGraphicCircular CLKComplicationFamilyGraphicRectangular CLKComplicationFamilyGraphicExtraLarge";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
+				INFOPLIST_KEY_WKApplication = YES;
+				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = com.nettervile.pwsview;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.nettervile.pwsview.watchkitapp;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE_SPECIFIER = "";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 11.5;
+			};
+			name = Debug;
+		};
+		E9ECB9D22E607912000D68E7 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = "PWSWatch Watch App/PWSWatch Watch App.entitlements";
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 88WW82MVFX;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "";
+				INFOPLIST_KEY_CFBundleDisplayName = PWSWatch;
+				INFOPLIST_KEY_CLKComplicationPrincipalClass = PWSWatch_Watch_App.ComplicationController;
+				INFOPLIST_KEY_CLKComplicationSupportedFamilies = "CLKComplicationFamilyModularSmall CLKComplicationFamilyModularLarge CLKComplicationFamilyUtilitarianSmall CLKComplicationFamilyUtilitarianSmallFlat CLKComplicationFamilyUtilitarianLarge CLKComplicationFamilyCircularSmall CLKComplicationFamilyExtraLarge CLKComplicationFamilyGraphicCorner CLKComplicationFamilyGraphicBezel CLKComplicationFamilyGraphicCircular CLKComplicationFamilyGraphicRectangular CLKComplicationFamilyGraphicExtraLarge";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
+				INFOPLIST_KEY_WKApplication = YES;
+				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = com.nettervile.pwsview;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.nettervile.pwsview.watchkitapp;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE_SPECIFIER = "";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				VALIDATE_PRODUCT = YES;
+				WATCHOS_DEPLOYMENT_TARGET = 11.5;
+			};
+			name = Release;
+		};
+		E9ECB9D42E607912000D68E7 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 88WW82MVFX;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "Home.PWSWatch-Watch-AppTests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/PWSWatch Watch App.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/PWSWatch Watch App";
+				WATCHOS_DEPLOYMENT_TARGET = 11.5;
+			};
+			name = Debug;
+		};
+		E9ECB9D52E607912000D68E7 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 88WW82MVFX;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "Home.PWSWatch-Watch-AppTests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/PWSWatch Watch App.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/PWSWatch Watch App";
+				VALIDATE_PRODUCT = YES;
+				WATCHOS_DEPLOYMENT_TARGET = 11.5;
+			};
+			name = Release;
+		};
+		E9ECB9D72E607912000D68E7 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 88WW82MVFX;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "Home.PWSWatch-Watch-AppUITests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				TEST_TARGET_NAME = "PWSWatch Watch App";
+				WATCHOS_DEPLOYMENT_TARGET = 11.5;
+			};
+			name = Debug;
+		};
+		E9ECB9D82E607912000D68E7 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 88WW82MVFX;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "Home.PWSWatch-Watch-AppUITests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				TEST_TARGET_NAME = "PWSWatch Watch App";
+				VALIDATE_PRODUCT = YES;
+				WATCHOS_DEPLOYMENT_TARGET = 11.5;
+			};
+			name = Release;
+		};
+		E9F044532E69FE08001E4538 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUILD_LIBRARY_FOR_DISTRIBUTION = YES;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 88WW82MVFX;
+				DYLIB_COMPATIBILITY_VERSION = 1;
+				DYLIB_CURRENT_VERSION = 1;
+				DYLIB_INSTALL_NAME_BASE = "@rpath";
+				ENABLE_MODULE_VERIFIER = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Frameworks";
+				IPHONEOS_DEPLOYMENT_TARGET = 18.5;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				MODULE_VERIFIER_SUPPORTED_LANGUAGES = "objective-c objective-c++";
+				MODULE_VERIFIER_SUPPORTED_LANGUAGE_STANDARDS = "gnu17 gnu++20";
+				PRODUCT_BUNDLE_IDENTIFIER = com.nettervile.pwsview.shared;
+				PRODUCT_NAME = "$(TARGET_NAME:c99extidentifier)";
+				PROVISIONING_PROFILE_SPECIFIER = "";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_INSTALL_MODULE = YES;
+				SWIFT_INSTALL_OBJC_HEADER = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VERSIONING_SYSTEM = "apple-generic";
+				VERSION_INFO_PREFIX = "";
+			};
+			name = Debug;
+		};
+		E9F044542E69FE08001E4538 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUILD_LIBRARY_FOR_DISTRIBUTION = YES;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 88WW82MVFX;
+				DYLIB_COMPATIBILITY_VERSION = 1;
+				DYLIB_CURRENT_VERSION = 1;
+				DYLIB_INSTALL_NAME_BASE = "@rpath";
+				ENABLE_MODULE_VERIFIER = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Frameworks";
+				IPHONEOS_DEPLOYMENT_TARGET = 18.5;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				MODULE_VERIFIER_SUPPORTED_LANGUAGES = "objective-c objective-c++";
+				MODULE_VERIFIER_SUPPORTED_LANGUAGE_STANDARDS = "gnu17 gnu++20";
+				PRODUCT_BUNDLE_IDENTIFIER = com.nettervile.pwsview.shared;
+				PRODUCT_NAME = "$(TARGET_NAME:c99extidentifier)";
+				PROVISIONING_PROFILE_SPECIFIER = "";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_INSTALL_MODULE = YES;
+				SWIFT_INSTALL_OBJC_HEADER = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALIDATE_PRODUCT = YES;
+				VERSIONING_SYSTEM = "apple-generic";
+				VERSION_INFO_PREFIX = "";
+			};
+			name = Release;
+		};
+		E9F044552E69FE08001E4538 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 88WW82MVFX;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.5;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.nettervile.pwsview.watchkitapp.PWSWatchSharedTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		E9F044562E69FE08001E4538 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 88WW82MVFX;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.5;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.nettervile.pwsview.watchkitapp.PWSWatchSharedTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		E9F044692E69FE5C001E4538 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = "PWSWatch iOS App/PWSWatch iOS App.entitlements";
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 88WW82MVFX;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "PWS Watch";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = com.nettervile.pwsview;
+				INFOPLIST_KEY_WKWatchOnly = NO;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.5;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.nettervile.pwsview;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE_SPECIFIER = "";
+				SDKROOT = iphoneos;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		E9F0446A2E69FE5C001E4538 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = "PWSWatch iOS App/PWSWatch iOS App.entitlements";
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 88WW82MVFX;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "PWS Watch";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = com.nettervile.pwsview;
+				INFOPLIST_KEY_WKWatchOnly = NO;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.5;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.nettervile.pwsview;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE_SPECIFIER = "";
+				SDKROOT = iphoneos;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		E9ECB9AA2E607911000D68E7 /* Build configuration list for PBXProject "PWSWatch" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E9ECB9CE2E607912000D68E7 /* Debug */,
+				E9ECB9CF2E607912000D68E7 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		E9ECB9D02E607912000D68E7 /* Build configuration list for PBXNativeTarget "PWSWatch Watch App" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E9ECB9D12E607912000D68E7 /* Debug */,
+				E9ECB9D22E607912000D68E7 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		E9ECB9D32E607912000D68E7 /* Build configuration list for PBXNativeTarget "PWSWatch Watch AppTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E9ECB9D42E607912000D68E7 /* Debug */,
+				E9ECB9D52E607912000D68E7 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		E9ECB9D62E607912000D68E7 /* Build configuration list for PBXNativeTarget "PWSWatch Watch AppUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E9ECB9D72E607912000D68E7 /* Debug */,
+				E9ECB9D82E607912000D68E7 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		E9F044572E69FE08001E4538 /* Build configuration list for PBXNativeTarget "PWSWatchShared" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E9F044532E69FE08001E4538 /* Debug */,
+				E9F044542E69FE08001E4538 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		E9F044582E69FE08001E4538 /* Build configuration list for PBXNativeTarget "PWSWatchSharedTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E9F044552E69FE08001E4538 /* Debug */,
+				E9F044562E69FE08001E4538 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		E9F044682E69FE5C001E4538 /* Build configuration list for PBXNativeTarget "PWSWatch iOS App" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E9F044692E69FE5C001E4538 /* Debug */,
+				E9F0446A2E69FE5C001E4538 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = E9ECB9A72E607911000D68E7 /* Project object */;
+}
