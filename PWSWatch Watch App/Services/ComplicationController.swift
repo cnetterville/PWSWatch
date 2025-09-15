@@ -175,6 +175,12 @@ extension ComplicationController {
             bodyText += "💧 65%"
         }
         
+        // Add wind emoji if wind speed is significant
+        if let windSpeed = weatherData.windSpeed, windSpeed > 10 {
+            if !bodyText.isEmpty { bodyText += " " }
+            bodyText += "💨 \(Int(windSpeed))mph"
+        }
+        
         if let dailyRain = weatherData.dailyRain, dailyRain > 0 {
             if !bodyText.isEmpty { bodyText += " " }
             bodyText += "🌧️ \(String(format: "%.2f", dailyRain))\" today"
@@ -188,6 +194,9 @@ extension ComplicationController {
         
         if let rainRate = weatherData.rainRate, rainRate > 0 {
             template.body2TextProvider = CLKSimpleTextProvider(text: "🌧️ \(String(format: "%.2f", rainRate)) in/hr now")
+        } else if let windSpeed = weatherData.windSpeed, windSpeed > 20 {
+            // Show high wind warning on second line
+            template.body2TextProvider = CLKSimpleTextProvider(text: "💨 High wind: \(Int(windSpeed)) mph")
         }
         
         return template
@@ -211,7 +220,15 @@ extension ComplicationController {
         } else {
             text = "72°F"
         }
-        if let humidity = weatherData.humidity {
+        
+        // Prioritize active conditions
+        if let rainRate = weatherData.rainRate, rainRate > 0 {
+            if !text.isEmpty { text += " • " }
+            text += "🌧️ \(String(format: "%.2f", rainRate))in/hr"
+        } else if let windSpeed = weatherData.windSpeed, windSpeed > 15 {
+            if !text.isEmpty { text += " • " }
+            text += "💨 \(Int(windSpeed))mph"
+        } else if let humidity = weatherData.humidity {
             if !text.isEmpty { text += " • " }
             text += "\(Int(humidity))% RH"
         } else {
@@ -235,13 +252,25 @@ extension ComplicationController {
     }
     
     private func createExtraLargeTemplate(with weatherData: WeatherData) -> CLKComplicationTemplateExtraLargeSimpleText {
-        let textProvider: CLKTextProvider
+        var text = ""
+        
+        // Show temperature first
         if let temp = weatherData.temperature {
-            textProvider = CLKSimpleTextProvider(text: "\(Int(temp))°")
+            text = "\(Int(temp))°"
         } else {
-            textProvider = CLKSimpleTextProvider(text: "72°")
+            text = "72°"
         }
         
+        // Add condition emoji for the most important current condition
+        if let rainRate = weatherData.rainRate, rainRate > 0 {
+            text += " 🌧️"
+        } else if let windSpeed = weatherData.windSpeed, windSpeed > 15 {
+            text += " 💨"
+        } else if let humidity = weatherData.humidity, humidity > 75 {
+            text += " 💧"
+        }
+        
+        let textProvider = CLKSimpleTextProvider(text: text)
         return CLKComplicationTemplateExtraLargeSimpleText(textProvider: textProvider)
     }
     
@@ -284,12 +313,20 @@ extension ComplicationController {
         } else {
             bezelText = "72°F"
         }
-        if let humidity = weatherData.humidity {
+        
+        // Prioritize active conditions for the bezel text
+        if let rainRate = weatherData.rainRate, rainRate > 0 {
             if !bezelText.isEmpty { bezelText += " • " }
-            bezelText += "\(Int(humidity))%"
+            bezelText += "🌧️ \(String(format: "%.2f", rainRate))in/hr"
+        } else if let windSpeed = weatherData.windSpeed, windSpeed > 15 {
+            if !bezelText.isEmpty { bezelText += " • " }
+            bezelText += "💨 \(Int(windSpeed))mph"
+        } else if let humidity = weatherData.humidity {
+            if !bezelText.isEmpty { bezelText += " • " }
+            bezelText += "💧 \(Int(humidity))%"
         } else {
             if !bezelText.isEmpty { bezelText += " • " }
-            bezelText += "65%"
+            bezelText += "💧 65%"
         }
         
         let textProvider = CLKSimpleTextProvider(text: bezelText)
@@ -310,12 +347,15 @@ extension ComplicationController {
             line1TextProvider = CLKSimpleTextProvider(text: "72°")
         }
         
-        if let humidity = weatherData.humidity {
-            line2TextProvider = CLKSimpleTextProvider(text: "\(Int(humidity))%")
-        } else if let rainRate = weatherData.rainRate, rainRate > 0 {
-            line2TextProvider = CLKSimpleTextProvider(text: "Rain")
+        // Prioritize active conditions on line 2
+        if let rainRate = weatherData.rainRate, rainRate > 0 {
+            line2TextProvider = CLKSimpleTextProvider(text: "🌧️")
+        } else if let windSpeed = weatherData.windSpeed, windSpeed > 15 {
+            line2TextProvider = CLKSimpleTextProvider(text: "💨 \(Int(windSpeed))")
+        } else if let humidity = weatherData.humidity {
+            line2TextProvider = CLKSimpleTextProvider(text: "💧 \(Int(humidity))%")
         } else {
-            line2TextProvider = CLKSimpleTextProvider(text: "65%")
+            line2TextProvider = CLKSimpleTextProvider(text: "💧 65%")
         }
         
         return CLKComplicationTemplateGraphicCircularStackText(
@@ -335,18 +375,28 @@ extension ComplicationController {
         var body1 = ""
         var body2 = ""
         
-        if let humidity = weatherData.humidity {
+        // Prioritize most important current conditions
+        if let rainRate = weatherData.rainRate, rainRate > 0 {
+            body1 = "🌧️ Rain: \(String(format: "%.2f", rainRate)) in/hr"
+        } else if let windSpeed = weatherData.windSpeed, windSpeed > 15 {
+            body1 = "💨 Wind: \(Int(windSpeed)) mph"
+        } else if let humidity = weatherData.humidity {
             body1 = "Humidity: \(Int(humidity))%"
         } else {
             body1 = "Humidity: 65%"
         }
         
-        if let rainRate = weatherData.rainRate, rainRate > 0 {
-            body2 = "Rain: \(String(format: "%.2f", rainRate)) in/hr"
-        } else if let dailyRain = weatherData.dailyRain {
-            body2 = "Rain: \(String(format: "%.2f", dailyRain))\" today"
+        // Secondary information
+        if let dailyRain = weatherData.dailyRain, dailyRain > 0 {
+            body2 = "🌧️ Daily: \(String(format: "%.2f", dailyRain))\" total"
+        } else if let windSpeed = weatherData.windSpeed, windSpeed > 5, body1.contains("Humidity") {
+            // Only show wind on line 2 if it wasn't already shown on line 1
+            body2 = "💨 Wind: \(Int(windSpeed)) mph"
+        } else if let humidity = weatherData.humidity, body1.contains("Wind") {
+            // Show humidity on line 2 if wind was shown on line 1
+            body2 = "💧 Humidity: \(Int(humidity))%"
         } else {
-            body2 = "Rain: 0.00\" today"
+            body2 = "🌧️ Rain: 0.00\" today"
         }
         
         let body1TextProvider = CLKSimpleTextProvider(text: body1)
@@ -376,8 +426,15 @@ extension ComplicationController {
     }
     
     private func getWeatherIconName(for weatherData: WeatherData) -> String {
+        // Prioritize active weather conditions
         if let rainRate = weatherData.rainRate, rainRate > 0 {
             return "cloud.rain.fill"
+        } else if let windSpeed = weatherData.windSpeed, windSpeed > 25 {
+            // Very high wind (25+ mph) - show wind icon
+            return "wind"
+        } else if let windSpeed = weatherData.windSpeed, windSpeed > 15 {
+            // High wind (15-25 mph) - show cloudy with wind
+            return "cloud.heavyrain.fill"
         } else if let humidity = weatherData.humidity, humidity > 80 {
             return "cloud.fill"
         } else if let solarRadiation = weatherData.solarRadiation, solarRadiation > 500 {

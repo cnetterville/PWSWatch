@@ -38,11 +38,9 @@ class ComplicationDataProvider: ObservableObject {
             forName: Notification.Name("WeatherDataUpdated"),
             object: nil,
             queue: .main
-        ) { [weak self] notification in
-            if let weatherData = notification.object as? WeatherData {
-                print("ComplicationDataProvider: Received weather data update, refreshing complications")
-                self?.refreshComplications()
-            }
+        ) { [weak self] _ in
+            print("ComplicationDataProvider: Received weather data update, refreshing complications")
+            self?.refreshComplications()
         }
     }
     
