@@ -14,9 +14,21 @@ struct PWSWatch_Watch_AppApp: App {
     @StateObject private var weatherViewModel = WeatherViewModel()
     
     init() {
-        // Initialize key components
+        print("App initializing...")
+        
+        // Initialize components in the correct order to avoid circular dependencies
+        // First initialize the basic services
+        _ = LocationManager.shared
+        _ = WeatherService.shared
+        
+        // Then initialize the data providers
         _ = ComplicationDataProvider.shared
         _ = ComplicationController()
+        
+        // Finally initialize the UpdateManager (which coordinates everything)
+        _ = UpdateManager.shared
+        
+        print("App initialized with centralized update management")
     }
     
     var body: some Scene {
@@ -24,58 +36,55 @@ struct PWSWatch_Watch_AppApp: App {
             ContentView()
                 .environmentObject(weatherViewModel)
                 .onAppear {
-                    // Force complication registration after app appears
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
-                        forceComplicationRegistration()
-                        scheduleBackgroundRefresh()
-                    }
+                    handleAppLaunch()
+                }
+                .onReceive(NotificationCenter.default.publisher(for: WKApplication.didBecomeActiveNotification)) { _ in
+                    UpdateManager.shared.handleAppBecameActive()
+                }
+                .onReceive(NotificationCenter.default.publisher(for: WKApplication.willResignActiveNotification)) { _ in
+                    UpdateManager.shared.handleAppWillResignActive()
                 }
         }
         .backgroundTask(.appRefresh("weather-update")) {
-            await handleBackgroundRefresh()
+            await UpdateManager.shared.handleBackgroundRefresh()
         }
     }
     
-    private func forceComplicationRegistration() {
+    private func handleAppLaunch() {
+        print("App launched - setting up initial state")
+        
+        // Brief delay to ensure all systems are ready
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
+            // Force complication registration
+            self.ensureComplicationsRegistered()
+            
+            // Trigger initial update if needed
+            UpdateManager.shared.requestUpdate(force: false, reason: "App launch")
+        }
+    }
+    
+    private func ensureComplicationsRegistered() {
         let server = CLKComplicationServer.sharedInstance()
         
-        if let activeComplications = server.activeComplications {
-            for complication in activeComplications {
-                server.reloadTimeline(for: complication)
-                server.extendTimeline(for: complication)
-            }
+        guard let activeComplications = server.activeComplications else {
+            print("No active complications found")
+            return
+        }
+        
+        print("Ensuring \(activeComplications.count) complications are properly registered")
+        for complication in activeComplications {
+            server.reloadTimeline(for: complication)
+            server.extendTimeline(for: complication)
         }
     }
+}
+
+// MARK: - App Lifecycle Notifications
+
+extension PWSWatch_Watch_AppApp {
     
-    private func scheduleBackgroundRefresh() {
-        // Schedule background refresh every 30 minutes for complication updates
-        let refreshDate = Date().addingTimeInterval(30 * 60) // 30 minutes from now
-        
-        WKApplication.shared().scheduleBackgroundRefresh(
-            withPreferredDate: refreshDate,
-            userInfo: nil
-        ) { error in
-            if let error = error {
-                print("Failed to schedule background refresh: \(error)")
-            } else {
-                print("Successfully scheduled background refresh for: \(refreshDate)")
-            }
-        }
-    }
-    
-    private func handleBackgroundRefresh() async {
-        print("Background refresh triggered")
-        
-        await withCheckedContinuation { continuation in
-            weatherViewModel.handleBackgroundRefresh()
-            ComplicationDataProvider.shared.handleBackgroundRefresh()
-            
-            // Schedule the next refresh after handling this one
-            DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
-                self.scheduleBackgroundRefresh()
-            }
-            
-            continuation.resume()
-        }
+    /// Post custom notifications for app lifecycle events
+    private func postAppLifecycleNotification(_ name: String) {
+        NotificationCenter.default.post(name: Notification.Name(name), object: nil)
     }
 }
