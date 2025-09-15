@@ -8,15 +8,18 @@
 import ClockKit
 import Foundation
 import Combine
+import WatchKit
 
 class ComplicationDataProvider: ObservableObject {
     static let shared = ComplicationDataProvider()
     
     private var cancellables = Set<AnyCancellable>()
     private let locationManager = LocationManager.shared
+    private var lastUpdateTime: Date?
     
     private init() {
         setupLocationObservers()
+        setupPeriodicRefresh()
     }
     
     // MARK: - Location Sync Integration
@@ -54,6 +57,16 @@ class ComplicationDataProvider: ObservableObject {
         }
     }
     
+    // MARK: - Periodic Refresh Setup
+    
+    private func setupPeriodicRefresh() {
+        // Set up a timer to refresh complications periodically when app is active
+        Timer.scheduledTimer(withTimeInterval: 15 * 60, repeats: true) { [weak self] _ in
+            print("DEBUG Complications: Periodic timer refresh")
+            self?.refreshComplicationsIfNeeded()
+        }
+    }
+    
     deinit {
         NotificationCenter.default.removeObserver(self)
     }
@@ -73,6 +86,19 @@ class ComplicationDataProvider: ObservableObject {
         print("DEBUG Complications: Refreshing \(activeComplications.count) active complications")
         for complication in activeComplications {
             server.reloadTimeline(for: complication)
+        }
+        
+        lastUpdateTime = Date()
+        scheduleNextBackgroundRefresh()
+    }
+    
+    /// Refresh complications only if they need updating
+    private func refreshComplicationsIfNeeded() {
+        if shouldUpdateComplications(lastUpdate: lastUpdateTime) {
+            print("DEBUG Complications: Complications need updating, refreshing now")
+            refreshComplications()
+        } else {
+            print("DEBUG Complications: Complications are still fresh, skipping refresh")
         }
     }
     
@@ -119,6 +145,26 @@ class ComplicationDataProvider: ObservableObject {
         for complication in activeComplications {
             server.reloadTimeline(for: complication)
         }
+        
+        lastUpdateTime = Date()
+        scheduleNextBackgroundRefresh()
+    }
+    
+    /// Schedule the next background refresh task
+    private func scheduleNextBackgroundRefresh() {
+        // Schedule background refresh for 30 minutes from now
+        let refreshDate = Date().addingTimeInterval(30 * 60)
+        
+        WKApplication.shared().scheduleBackgroundRefresh(
+            withPreferredDate: refreshDate,
+            userInfo: nil
+        ) { error in
+            if let error = error {
+                print("DEBUG Complications: Failed to schedule background refresh: \(error)")
+            } else {
+                print("DEBUG Complications: Scheduled next background refresh for: \(refreshDate)")
+            }
+        }
     }
     
     /// Force refresh complications with current location data
@@ -141,6 +187,8 @@ extension ComplicationDataProvider {
                 self?.refreshComplications()
             } else {
                 print("DEBUG Complications: Background refresh failed, no weather data")
+                // Still schedule next refresh even if this one failed
+                self?.scheduleNextBackgroundRefresh()
             }
         }
     }

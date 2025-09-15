@@ -45,11 +45,6 @@ struct LocationConfigView: View {
                 }
             }
             .navigationTitle("Locations")
-            .toolbar {
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    EditButton()
-                }
-            }
             .sheet(isPresented: $showingAddLocation) {
                 AddLocationView()
             }

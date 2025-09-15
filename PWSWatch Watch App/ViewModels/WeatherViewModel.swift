@@ -17,6 +17,7 @@ class WeatherViewModel: ObservableObject {
     private let weatherService = WeatherService.shared
     private let locationManager = LocationManager.shared
     private let complicationDataProvider = ComplicationDataProvider.shared
+    private var refreshTimer: Timer?
     
     var currentLocation: Location {
         return locationManager.currentLocation
@@ -29,6 +30,18 @@ class WeatherViewModel: ObservableObject {
     init() {
         // Load initial data
         loadWeatherData()
+        setupPeriodicRefresh()
+    }
+    
+    deinit {
+        refreshTimer?.invalidate()
+    }
+    
+    private func setupPeriodicRefresh() {
+        // Set up automatic refresh every 10 minutes when app is active
+        refreshTimer = Timer.scheduledTimer(withTimeInterval: 10 * 60, repeats: true) { [weak self] _ in
+            self?.loadWeatherData()
+        }
     }
     
     func loadWeatherData() {
@@ -83,6 +96,8 @@ class WeatherViewModel: ObservableObject {
     
     // Handle background refresh for complications
     func handleBackgroundRefresh() {
+        print("WeatherViewModel: Handling background refresh")
+        loadWeatherData()
         complicationDataProvider.handleBackgroundRefresh()
     }
 }
