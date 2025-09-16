@@ -11,6 +11,7 @@ import WatchKit
 
 @main
 struct PWSWatch_Watch_AppApp: App {
+    @WKApplicationDelegateAdaptor private var appDelegate: AppDelegate
     @StateObject private var weatherViewModel = WeatherViewModel()
     
     init() {
@@ -38,15 +39,6 @@ struct PWSWatch_Watch_AppApp: App {
                 .onAppear {
                     handleAppLaunch()
                 }
-                .onReceive(NotificationCenter.default.publisher(for: WKApplication.didBecomeActiveNotification)) { _ in
-                    UpdateManager.shared.handleAppBecameActive()
-                }
-                .onReceive(NotificationCenter.default.publisher(for: WKApplication.willResignActiveNotification)) { _ in
-                    UpdateManager.shared.handleAppWillResignActive()
-                }
-        }
-        .backgroundTask(.appRefresh("weather-update")) {
-            await UpdateManager.shared.handleBackgroundRefresh()
         }
     }
     
@@ -55,7 +47,7 @@ struct PWSWatch_Watch_AppApp: App {
         
         // Brief delay to ensure all systems are ready
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
-            // Force complication registration
+            // Force complication registration and timeline reload
             self.ensureComplicationsRegistered()
             
             // Trigger initial update if needed
@@ -76,15 +68,5 @@ struct PWSWatch_Watch_AppApp: App {
             server.reloadTimeline(for: complication)
             server.extendTimeline(for: complication)
         }
-    }
-}
-
-// MARK: - App Lifecycle Notifications
-
-extension PWSWatch_Watch_AppApp {
-    
-    /// Post custom notifications for app lifecycle events
-    private func postAppLifecycleNotification(_ name: String) {
-        NotificationCenter.default.post(name: Notification.Name(name), object: nil)
     }
 }

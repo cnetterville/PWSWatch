@@ -297,6 +297,23 @@ class LocationManager: ObservableObject {
         requestSingleSync()
     }
     
+    /// Handle background connectivity updates from WKWatchConnectivityRefreshBackgroundTask
+    func handleBackgroundConnectivityUpdate() {
+        print("LocationManager: Handling background connectivity update")
+        
+        // Check if we received any new data during background connectivity
+        let receivedLocations = watchConnectivity.receivedLocations
+        if !receivedLocations.isEmpty {
+            updateLocationsFromWatchConnectivity()
+        }
+        
+        // Post notification that locations might have been updated
+        NotificationCenter.default.post(
+            name: Notification.Name("LocationsUpdatedFromiOS"), 
+            object: receivedLocations
+        )
+    }
+    
     // MARK: - Status Helpers
     
     var connectivityStatus: String {

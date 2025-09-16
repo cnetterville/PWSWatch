@@ -234,8 +234,8 @@ class UpdateManager: ObservableObject {
                     self?.lastUpdateTime = Date()
                     self?.updateError = nil
                     
-                    // Update complications with new data
-                    self?.updateComplications(with: weatherData, location: currentLocation)
+                    // Update complications with new data and future timeline
+                    self?.updateComplicationsWithTimeline(weatherData: weatherData, location: currentLocation)
                     
                     // Notify observers
                     NotificationCenter.default.post(
@@ -253,7 +253,7 @@ class UpdateManager: ObservableObject {
         }
     }
     
-    private func updateComplications(with weatherData: WeatherData, location: Location) {
+    private func updateComplicationsWithTimeline(weatherData: WeatherData, location: Location) {
         let server = CLKComplicationServer.sharedInstance()
         
         guard let activeComplications = server.activeComplications else {
@@ -261,9 +261,33 @@ class UpdateManager: ObservableObject {
             return
         }
         
-        print("UpdateManager: Updating \(activeComplications.count) complications")
+        print("UpdateManager: Updating \(activeComplications.count) complications with timeline data")
+        
         for complication in activeComplications {
+            // First reload the timeline with current data
             server.reloadTimeline(for: complication)
+            
+            // Then extend the timeline for future updates
+            server.extendTimeline(for: complication)
+        }
+        
+        // Schedule next complication update
+        scheduleNextComplicationUpdate()
+    }
+    
+    private func scheduleNextComplicationUpdate() {
+        // Schedule a more frequent update specifically for complications
+        let refreshDate = Date().addingTimeInterval(15 * 60) // 15 minutes for complications
+        
+        WKApplication.shared().scheduleBackgroundRefresh(
+            withPreferredDate: refreshDate,
+            userInfo: nil
+        ) { error in
+            if let error = error {
+                print("UpdateManager: Failed to schedule complication update: \(error)")
+            } else {
+                print("UpdateManager: Scheduled next complication update for: \(refreshDate)")
+            }
         }
     }
     

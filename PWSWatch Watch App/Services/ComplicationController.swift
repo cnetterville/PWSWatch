@@ -74,7 +74,36 @@ class ComplicationController: NSObject, CLKComplicationDataSource {
     }
     
     func getTimelineEntries(for complication: CLKComplication, after date: Date, limit: Int, withHandler handler: @escaping ([CLKComplicationTimelineEntry]?) -> Void) {
-        handler(nil)
+        let currentLocation = LocationManager.shared.currentLocation
+        
+        WeatherService.shared.fetchWeatherData(for: currentLocation) { (result: Result<WeatherData, Error>) in
+            let weatherData: WeatherData
+            
+            switch result {
+            case .success(let data):
+                weatherData = data
+            case .failure(_):
+                weatherData = self.createFallbackWeatherData()
+            }
+            
+            // Create timeline entries for the next several hours
+            var entries: [CLKComplicationTimelineEntry] = []
+            
+            // Create entries at 15-minute intervals for the next 4 hours
+            for i in 1..<16 { // 15 entries = 4 hours of 15-minute intervals
+                let futureDate = date.addingTimeInterval(TimeInterval(i * 15 * 60)) // Every 15 minutes
+                let template = self.createComplicationTemplate(for: complication.family, with: weatherData, location: currentLocation)
+                let entry = CLKComplicationTimelineEntry(date: futureDate, complicationTemplate: template)
+                entries.append(entry)
+                
+                if entries.count >= limit {
+                    break
+                }
+            }
+            
+            print("ComplicationController: Providing \(entries.count) timeline entries for automatic updates")
+            handler(entries)
+        }
     }
 
     // MARK: - Sample Templates

@@ -41,15 +41,6 @@ struct ContentView: View {
                     .foregroundColor(.secondary)
                 
                 Spacer()
-                
-                HStack(spacing: 4) {
-                    Image(systemName: "hand.point.left.fill")
-                        .font(.caption2)
-                        .foregroundColor(.orange)
-                    Text("Swipe to change")
-                        .font(.caption2)
-                        .foregroundColor(.secondary)
-                }
             }
             .padding(.horizontal)
             .padding(.bottom, 4)
@@ -208,19 +199,19 @@ extension View {
     func setupViewModifiers() -> some View {
         self
             .onAppear {
-                let viewModel = WeatherViewModel()
-                viewModel.loadWeatherData()
+                // Use UpdateManager instead of creating new ViewModel
+                UpdateManager.shared.requestUpdate(force: false, reason: "View appeared")
             }
             .refreshable {
                 await handleRefresh()
             }
             .onChange(of: LocationManager.shared.availableLocations) { _, _ in
-                let viewModel = WeatherViewModel()
-                viewModel.loadWeatherData()
+                // UpdateManager automatically handles location changes
+                print("Locations changed - UpdateManager will handle refresh")
             }
             .onChange(of: LocationManager.shared.currentLocation.name) { _, _ in
-                let viewModel = WeatherViewModel()
-                viewModel.loadWeatherData()
+                // UpdateManager automatically handles location changes
+                print("Current location changed - UpdateManager will handle refresh")
             }
             .setupGestures()
     }
@@ -235,13 +226,11 @@ extension View {
                     if abs(value.translation.height) < 50 && locationManager.availableLocations.count > 1 {
                         if value.translation.width > 50 {
                             // Swipe right - previous location
-                            let viewModel = WeatherViewModel()
-                            viewModel.previousLocation()
+                            locationManager.previousLocation()
                             WKInterfaceDevice.current().play(.directionUp)
                         } else if value.translation.width < -50 {
                             // Swipe left - next location  
-                            let viewModel = WeatherViewModel()
-                            viewModel.nextLocation()
+                            locationManager.nextLocation()
                             WKInterfaceDevice.current().play(.directionDown)
                         }
                     }
@@ -253,10 +242,10 @@ extension View {
         await withCheckedContinuation { continuation in
             WKInterfaceDevice.current().play(.start)
             
-            let viewModel = WeatherViewModel()
             let locationManager = LocationManager.shared
             
-            viewModel.refreshData()
+            // Use UpdateManager for refresh
+            UpdateManager.shared.requestUpdate(force: true, reason: "Pull to refresh")
             
             if !locationManager.isCellularMode {
                 locationManager.forceSyncWithiOS()
