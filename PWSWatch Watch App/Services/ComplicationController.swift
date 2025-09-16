@@ -250,13 +250,13 @@ extension ComplicationController {
             text = "72°F"
         }
         
-        // Prioritize active conditions
+        // Prioritize active conditions - remove emojis for better readability
         if let rainRate = weatherData.rainRate, rainRate > 0 {
             if !text.isEmpty { text += " • " }
-            text += "🌧️ \(String(format: "%.2f", rainRate))in/hr"
+            text += "\(String(format: "%.2f", rainRate))in/hr"
         } else if let windSpeed = weatherData.windSpeed, windSpeed > 15 {
             if !text.isEmpty { text += " • " }
-            text += "💨 \(Int(windSpeed))mph"
+            text += "\(Int(windSpeed))mph"
         } else if let humidity = weatherData.humidity {
             if !text.isEmpty { text += " • " }
             text += "\(Int(humidity))% RH"
@@ -283,20 +283,11 @@ extension ComplicationController {
     private func createExtraLargeTemplate(with weatherData: WeatherData) -> CLKComplicationTemplateExtraLargeSimpleText {
         var text = ""
         
-        // Show temperature first
+        // Show temperature only - remove emojis for cleaner look
         if let temp = weatherData.temperature {
             text = "\(Int(temp))°"
         } else {
             text = "72°"
-        }
-        
-        // Add condition emoji for the most important current condition
-        if let rainRate = weatherData.rainRate, rainRate > 0 {
-            text += " 🌧️"
-        } else if let windSpeed = weatherData.windSpeed, windSpeed > 15 {
-            text += " 💨"
-        } else if let humidity = weatherData.humidity, humidity > 75 {
-            text += " 💧"
         }
         
         let textProvider = CLKSimpleTextProvider(text: text)
@@ -368,24 +359,15 @@ extension ComplicationController {
     
     private func createGraphicCircularTemplate(with weatherData: WeatherData) -> CLKComplicationTemplateGraphicCircularStackText {
         let line1TextProvider: CLKTextProvider
-        let line2TextProvider: CLKTextProvider
-        
+
+        // Only show the temperature in large text, leave line 2 blank for readability
         if let temp = weatherData.temperature {
             line1TextProvider = CLKSimpleTextProvider(text: "\(Int(temp))°")
         } else {
             line1TextProvider = CLKSimpleTextProvider(text: "72°")
         }
         
-        // Prioritize active conditions on line 2
-        if let rainRate = weatherData.rainRate, rainRate > 0 {
-            line2TextProvider = CLKSimpleTextProvider(text: "🌧️")
-        } else if let windSpeed = weatherData.windSpeed, windSpeed > 15 {
-            line2TextProvider = CLKSimpleTextProvider(text: "💨 \(Int(windSpeed))")
-        } else if let humidity = weatherData.humidity {
-            line2TextProvider = CLKSimpleTextProvider(text: "💧 \(Int(humidity))%")
-        } else {
-            line2TextProvider = CLKSimpleTextProvider(text: "💧 65%")
-        }
+        let line2TextProvider = CLKSimpleTextProvider(text: "")
         
         return CLKComplicationTemplateGraphicCircularStackText(
             line1TextProvider: line1TextProvider,
