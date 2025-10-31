@@ -14,6 +14,9 @@ class AppDelegate: NSObject, WKApplicationDelegate {
     func applicationDidFinishLaunching() {
         print("AppDelegate: Application did finish launching")
         
+        // Initialize the independent complication update system
+        _ = ComplicationUpdateManager.shared
+        
         // Schedule initial background refresh
         scheduleBackgroundRefresh()
         
@@ -27,8 +30,13 @@ class AppDelegate: NSObject, WKApplicationDelegate {
         // Post notification for UpdateManager
         NotificationCenter.default.post(name: Notification.Name("AppDidBecomeActive"), object: nil)
         
-        // Check if we need to update complications
+        // Handle main app updates
         UpdateManager.shared.handleAppBecameActive()
+        
+        // Check if complications need independent update
+        if ComplicationUpdateManager.shared.complicationsNeedUpdate {
+            ComplicationUpdateManager.shared.updateComplicationsNow()
+        }
     }
     
     func applicationWillResignActive() {
@@ -39,6 +47,9 @@ class AppDelegate: NSObject, WKApplicationDelegate {
         
         // Handle app going to background
         UpdateManager.shared.handleAppWillResignActive()
+        
+        // Schedule independent complication updates
+        ComplicationUpdateManager.shared.scheduleNextComplicationUpdate()
         
         // Schedule next background refresh
         scheduleBackgroundRefresh()
@@ -73,12 +84,17 @@ class AppDelegate: NSObject, WKApplicationDelegate {
     private func handleAppRefreshBackgroundTask(_ task: WKApplicationRefreshBackgroundTask) {
         print("AppDelegate: Handling app refresh background task")
         
+        // For now, handle both complication and general app updates
+        // In the future, we could add logic to distinguish between them
         Task {
+            // Handle complication updates first (they're more frequent)
+            await ComplicationUpdateManager.shared.handleComplicationBackgroundRefresh()
+            
+            // Then handle general app updates
             await UpdateManager.shared.handleBackgroundRefresh()
             
-            // Mark task as completed
             DispatchQueue.main.async {
-                print("AppDelegate: App refresh background task completed")
+                print("AppDelegate: Background task completed")
                 task.setTaskCompletedWithSnapshot(false)
             }
         }

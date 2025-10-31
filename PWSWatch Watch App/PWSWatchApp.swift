@@ -26,10 +26,13 @@ struct PWSWatch_Watch_AppApp: App {
         _ = ComplicationDataProvider.shared
         _ = ComplicationController()
         
-        // Finally initialize the UpdateManager (which coordinates everything)
+        // Initialize independent complication update system
+        _ = ComplicationUpdateManager.shared
+        
+        // Finally initialize the UpdateManager (which coordinates main app updates)
         _ = UpdateManager.shared
         
-        print("App initialized with centralized update management")
+        print("App initialized with independent complication update system")
     }
     
     var body: some Scene {
@@ -50,8 +53,9 @@ struct PWSWatch_Watch_AppApp: App {
             // Force complication registration and timeline reload
             self.ensureComplicationsRegistered()
             
-            // Trigger initial update if needed
+            // Trigger initial updates for both main app and complications
             UpdateManager.shared.requestUpdate(force: false, reason: "App launch")
+            ComplicationUpdateManager.shared.updateComplicationsNow()
         }
     }
     
@@ -63,10 +67,13 @@ struct PWSWatch_Watch_AppApp: App {
             return
         }
         
-        print("Ensuring \(activeComplications.count) complications are properly registered")
+        print("Ensuring \(activeComplications.count) complications are properly registered for independent updates")
         for complication in activeComplications {
             server.reloadTimeline(for: complication)
             server.extendTimeline(for: complication)
         }
+        
+        // Schedule independent complication updates
+        ComplicationUpdateManager.shared.scheduleNextComplicationUpdate()
     }
 }

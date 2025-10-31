@@ -296,3 +296,27 @@ extension EcowittData {
         )
     }
 }
+
+// MARK: - Fallback Data Extension
+
+extension WeatherData {
+    /// Fallback weather data when real data is unavailable
+    public static var fallback: WeatherData {
+        return WeatherData(
+            timestamp: Date(),
+            temperature: 72.0,
+            humidity: 65.0,
+            pressure: 30.12,
+            windSpeed: 8.5,
+            windDirection: 180.0,
+            uvIndex: 5.0,
+            solarRadiation: 400.0,
+            rainRate: 0.0,
+            dailyRain: 0.25,
+            rainLastHour: 0.0,
+            rainLast24Hours: 0.25,
+            indoorTemperature: 74.0,
+            indoorHumidity: 45.0
+        )
+    }
+}
