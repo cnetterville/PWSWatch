@@ -7,6 +7,7 @@
 
 import Foundation
 import WatchKit
+import Network
 // TODO: Re-enable after making framework watchOS compatible: import PWSWatchShared
 
 class WeatherService {
@@ -16,9 +17,38 @@ class WeatherService {
     private var weatherCache: [String: CachedWeatherData] = [:]
     private let cacheExpiryInterval: TimeInterval = 300 // 5 minutes cache
     
-    private init() {}
+    // Network monitoring
+    private let networkMonitor = NWPathMonitor()
+    private var isNetworkAvailable = true
+    
+    // Retry configuration
+    private let maxRetryAttempts = 3
+    private let retryDelay: TimeInterval = 2.0
+    private let networkTimeout: TimeInterval = 30.0
+    
+    private init() {
+        setupNetworkMonitoring()
+    }
+    
+    private func setupNetworkMonitoring() {
+        networkMonitor.pathUpdateHandler = { [weak self] path in
+            DispatchQueue.main.async {
+                self?.isNetworkAvailable = path.status == .satisfied
+                print("WeatherService: Network status - \(path.status)")
+            }
+        }
+        
+        let queue = DispatchQueue(label: "NetworkMonitor")
+        networkMonitor.start(queue: queue)
+    }
     
     func fetchWeatherData(for location: Location, completion: @escaping (Result<WeatherData, Error>) -> Void) {
+        // Check network availability first
+        guard isNetworkAvailable else {
+            completion(.failure(WeatherError.noConnection))
+            return
+        }
+        
         // Check if we have valid cached data
         if let cachedData = getCachedData(for: location), 
            Date().timeIntervalSince(cachedData.timestamp) < cacheExpiryInterval {
@@ -27,37 +57,82 @@ class WeatherService {
             return
         }
         
-        // Try to fetch real data
+        // Try to fetch real data with retry logic
+        fetchRealWeatherDataWithRetry(for: location, attempt: 1, completion: completion)
+    }
+    
+    private func fetchRealWeatherDataWithRetry(for location: Location, attempt: Int, completion: @escaping (Result<WeatherData, Error>) -> Void) {
         fetchRealWeatherData(for: location) { [weak self] result in
             switch result {
             case .success(let data):
                 // Cache the successful result
                 self?.cacheWeatherData(data, for: location)
                 completion(.success(data))
+                
             case .failure(let error):
-                print("Failed to fetch real data: \(error). Using sample data.")
-                // Return sample data for testing purposes
-                let sampleData = self?.createSampleWeatherData(for: location)
-                completion(.success(sampleData ?? WeatherData(
-                    timestamp: Date(),
-                    temperature: 72.5,
-                    humidity: 65.0,
-                    pressure: 30.12,
-                    windSpeed: 5.2,
-                    windDirection: 180.0,
-                    uvIndex: 3.0,
-                    solarRadiation: 500.0,
-                    rainRate: 0.0,
-                    dailyRain: 0.0,
-                    rainLastHour: 0.0,
-                    rainLast24Hours: 0.0,
-                    indoorTemperature: 70.0,
-                    indoorHumidity: 45.0
-                )))
+                print("WeatherService: Attempt \(attempt) failed: \(error)")
+                
+                // Check if we should retry
+                if attempt < self?.maxRetryAttempts ?? 3 && self?.shouldRetry(error: error) == true {
+                    print("WeatherService: Retrying in \(self?.retryDelay ?? 2.0) seconds...")
+                    
+                    DispatchQueue.main.asyncAfter(deadline: .now() + (self?.retryDelay ?? 2.0)) {
+                        self?.fetchRealWeatherDataWithRetry(for: location, attempt: attempt + 1, completion: completion)
+                    }
+                } else {
+                    print("WeatherService: Max retries reached or non-retryable error. Using sample data.")
+                    // Return sample data as fallback
+                    let sampleData = self?.createSampleWeatherData(for: location)
+                    completion(.success(sampleData ?? WeatherData(
+                        timestamp: Date(),
+                        temperature: 72.5,
+                        humidity: 65.0,
+                        pressure: 30.12,
+                        windSpeed: 5.2,
+                        windDirection: 180.0,
+                        uvIndex: 3.0,
+                        solarRadiation: 500.0,
+                        rainRate: 0.0,
+                        dailyRain: 0.0,
+                        rainLastHour: 0.0,
+                        rainLast24Hours: 0.0,
+                        indoorTemperature: 70.0,
+                        indoorHumidity: 45.0
+                    )))
+                }
             }
         }
     }
     
+    private func shouldRetry(error: Error) -> Bool {
+        // Don't retry for certain types of errors
+        if let weatherError = error as? WeatherError {
+            switch weatherError {
+            case .apiError(let message):
+                // Don't retry rate limiting or authentication errors
+                return !message.contains("rate limit") && !message.contains("authentication") && !message.contains("unauthorized")
+            case .invalidURL:
+                return false // URL won't fix itself
+            case .noData, .noConnection:
+                return true // These might be temporary
+            }
+        }
+        
+        // Retry network errors
+        if let urlError = error as? URLError {
+            switch urlError.code {
+            case .timedOut, .cannotConnectToHost, .networkConnectionLost, .notConnectedToInternet:
+                return true
+            case .badURL, .unsupportedURL:
+                return false
+            default:
+                return true
+            }
+        }
+        
+        return true // Default to retrying
+    }
+
     private func fetchRealWeatherData(for location: Location, completion: @escaping (Result<WeatherData, Error>) -> Void) {
         // Skip if no API credentials
         guard !location.apiKey.isEmpty && !location.applicationKey.isEmpty else {
@@ -74,12 +149,23 @@ class WeatherService {
         var request = URLRequest(url: url)
         request.httpMethod = "GET"
         request.setValue("application/json", forHTTPHeaderField: "Accept")
+        request.timeoutInterval = networkTimeout // Add timeout
+        
+        print("WeatherService: Making API request to \(url.absoluteString)")
         
         URLSession.shared.dataTask(with: request) { data, response, error in
             if let error = error {
+                print("WeatherService: Network error - \(error.localizedDescription)")
                 completion(.failure(error))
                 return
             }
+            
+            guard let httpResponse = response as? HTTPURLResponse else {
+                completion(.failure(WeatherError.noData))
+                return
+            }
+            
+            print("WeatherService: HTTP Status Code: \(httpResponse.statusCode)")
             
             guard let data = data else {
                 completion(.failure(WeatherError.noData))
@@ -167,6 +253,7 @@ private struct CachedWeatherData {
 enum WeatherError: Error, LocalizedError {
     case invalidURL
     case noData
+    case noConnection
     case apiError(String)
     
     var errorDescription: String? {
@@ -175,6 +262,8 @@ enum WeatherError: Error, LocalizedError {
             return "Invalid URL"
         case .noData:
             return "No data received"
+        case .noConnection:
+            return "No internet connection"
         case .apiError(let message):
             return "API Error: \(message)"
         }
