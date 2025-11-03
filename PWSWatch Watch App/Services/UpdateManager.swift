@@ -139,7 +139,9 @@ class UpdateManager: ObservableObject {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
             // Update when locations change
             self.locationManager.$availableLocations
+                .dropFirst()
                 .removeDuplicates()
+                .debounce(for: .milliseconds(500), scheduler: DispatchQueue.main)
                 .sink { [weak self] _ in
                     print("UpdateManager: Locations changed")
                     self?.performUpdateIfNeeded(force: true, reason: "Locations changed")
@@ -148,7 +150,9 @@ class UpdateManager: ObservableObject {
             
             // Update when selected location changes
             self.locationManager.$selectedLocationIndex
+                .dropFirst()
                 .removeDuplicates()
+                .debounce(for: .milliseconds(500), scheduler: DispatchQueue.main)
                 .sink { [weak self] _ in
                     print("UpdateManager: Selected location changed")
                     self?.performUpdateIfNeeded(force: true, reason: "Selected location changed")
@@ -226,18 +230,21 @@ class UpdateManager: ObservableObject {
         
         weatherService.fetchWeatherData(for: currentLocation) { [weak self] (result: Result<WeatherData, Error>) in
             DispatchQueue.main.async {
-                self?.isUpdating = false
+                guard let self = self else { return }
+                
+                self.isUpdating = false
                 
                 switch result {
                 case .success(let weatherData):
                     print("UpdateManager: Successfully updated weather data for \(currentLocation.name)")
-                    self?.lastUpdateTime = Date()
-                    self?.updateError = nil
+                    self.lastUpdateTime = Date()
+                    self.updateError = nil
                     
                     // Update complications with new data and future timeline
-                    self?.updateComplicationsWithTimeline(weatherData: weatherData, location: currentLocation)
+                    self.updateComplicationsWithTimeline(weatherData: weatherData, location: currentLocation)
                     
-                    // Notify observers
+                    // Notify observers - POST ONLY ONCE
+                    print("UpdateManager: Posting WeatherDataUpdated notification")
                     NotificationCenter.default.post(
                         name: Notification.Name("WeatherDataUpdated"),
                         object: weatherData
@@ -245,7 +252,7 @@ class UpdateManager: ObservableObject {
                     
                 case .failure(let error):
                     print("UpdateManager: Failed to update weather data: \(error)")
-                    self?.updateError = error
+                    self.updateError = error
                 }
                 
                 completion?()

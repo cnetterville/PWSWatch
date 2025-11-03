@@ -14,26 +14,20 @@ class AppDelegate: NSObject, WKApplicationDelegate {
     func applicationDidFinishLaunching() {
         print("AppDelegate: Application did finish launching")
         
-        // Initialize the independent complication update system
-        _ = ComplicationUpdateManager.shared
+        // Start the complication update system
+        ComplicationUpdateManager.shared.start()
         
-        // Schedule initial background refresh
+        // Schedule background refresh
         scheduleBackgroundRefresh()
         
-        // Request complication timeline reload
+        // Reload complications
         reloadActiveComplications()
     }
     
     func applicationDidBecomeActive() {
         print("AppDelegate: Application did become active")
         
-        // Post notification for UpdateManager
-        NotificationCenter.default.post(name: Notification.Name("AppDidBecomeActive"), object: nil)
-        
-        // Handle main app updates
-        UpdateManager.shared.handleAppBecameActive()
-        
-        // Check if complications need independent update
+        // Check if complications need update
         if ComplicationUpdateManager.shared.complicationsNeedUpdate {
             ComplicationUpdateManager.shared.updateComplicationsNow()
         }
@@ -42,13 +36,7 @@ class AppDelegate: NSObject, WKApplicationDelegate {
     func applicationWillResignActive() {
         print("AppDelegate: Application will resign active")
         
-        // Post notification for UpdateManager
-        NotificationCenter.default.post(name: Notification.Name("AppWillResignActive"), object: nil)
-        
-        // Handle app going to background
-        UpdateManager.shared.handleAppWillResignActive()
-        
-        // Schedule independent complication updates
+        // Schedule complication updates
         ComplicationUpdateManager.shared.scheduleNextComplicationUpdate()
         
         // Schedule next background refresh
@@ -84,14 +72,9 @@ class AppDelegate: NSObject, WKApplicationDelegate {
     private func handleAppRefreshBackgroundTask(_ task: WKApplicationRefreshBackgroundTask) {
         print("AppDelegate: Handling app refresh background task")
         
-        // For now, handle both complication and general app updates
-        // In the future, we could add logic to distinguish between them
         Task {
-            // Handle complication updates first (they're more frequent)
+            // Handle complication updates in background
             await ComplicationUpdateManager.shared.handleComplicationBackgroundRefresh()
-            
-            // Then handle general app updates
-            await UpdateManager.shared.handleBackgroundRefresh()
             
             DispatchQueue.main.async {
                 print("AppDelegate: Background task completed")
@@ -102,37 +85,23 @@ class AppDelegate: NSObject, WKApplicationDelegate {
     
     private func handleSnapshotRefreshBackgroundTask(_ task: WKSnapshotRefreshBackgroundTask) {
         print("AppDelegate: Handling snapshot refresh background task")
-        
-        // Update UI for snapshot
-        DispatchQueue.main.async {
-            task.setTaskCompletedWithSnapshot(true)
-        }
+        task.setTaskCompletedWithSnapshot(true)
     }
     
     private func handleConnectivityBackgroundTask(_ task: WKWatchConnectivityRefreshBackgroundTask) {
         print("AppDelegate: Handling connectivity background task")
-        
-        // Handle Watch Connectivity updates
         LocationManager.shared.handleBackgroundConnectivityUpdate()
-        
-        DispatchQueue.main.async {
-            task.setTaskCompletedWithSnapshot(false)
-        }
+        task.setTaskCompletedWithSnapshot(false)
     }
     
     private func handleURLSessionBackgroundTask(_ task: WKURLSessionRefreshBackgroundTask) {
         print("AppDelegate: Handling URL session background task")
-        
-        // Handle any background URL session completions
-        DispatchQueue.main.async {
-            task.setTaskCompletedWithSnapshot(false)
-        }
+        task.setTaskCompletedWithSnapshot(false)
     }
     
     // MARK: - Helper Methods
     
     private func scheduleBackgroundRefresh() {
-        // Schedule background refresh for weather updates
         let refreshDate = Date().addingTimeInterval(20 * 60) // 20 minutes
         
         WKApplication.shared().scheduleBackgroundRefresh(

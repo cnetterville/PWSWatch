@@ -42,15 +42,25 @@ class ComplicationUpdateManager: NSObject {
     private let maxTimelineEntries = 24 // 6 hours worth of 15-minute updates
     private var lastComplicationUpdate: Date?
     private var backgroundTaskIdentifier: String?
+    private var isSchedulingEnabled = false
     
     // MARK: - Initialization
     
     override init() {
         super.init()
-        setupComplicationScheduling()
+        // Don't schedule during init - defer to when app is ready
     }
     
     // MARK: - Public Interface
+    
+    /// Start the complication update manager (call after app launch)
+    func start() {
+        guard !isSchedulingEnabled else { return }
+        isSchedulingEnabled = true
+        
+        print("ComplicationUpdateManager: Starting complication updates")
+        setupComplicationScheduling()
+    }
     
     /// Force update all active complications immediately
     func updateComplicationsNow() {
@@ -66,18 +76,25 @@ class ComplicationUpdateManager: NSObject {
     
     /// Schedule the next complication update
     func scheduleNextComplicationUpdate() {
+        guard isSchedulingEnabled else {
+            print("ComplicationUpdateManager: Scheduling not enabled yet")
+            return
+        }
+        
         let nextUpdateTime = Date().addingTimeInterval(complicationUpdateInterval)
         
-        WKApplication.shared().scheduleBackgroundRefresh(
-            withPreferredDate: nextUpdateTime,
-            userInfo: nil
-        ) { error in
-            if let error = error {
-                print("ComplicationUpdateManager: Failed to schedule update: \(error)")
-                // Fallback to shorter interval if scheduling fails
-                self.scheduleBackgroundFallback()
-            } else {
-                print("ComplicationUpdateManager: Next complication update scheduled for: \(nextUpdateTime)")
+        // Schedule on main thread to avoid threading issues
+        DispatchQueue.main.async {
+            WKApplication.shared().scheduleBackgroundRefresh(
+                withPreferredDate: nextUpdateTime,
+                userInfo: nil
+            ) { error in
+                if let error = error {
+                    print("ComplicationUpdateManager: Failed to schedule update: \(error.localizedDescription)")
+                    // Don't recursively call fallback - just log and try again next time
+                } else {
+                    print("ComplicationUpdateManager: Next complication update scheduled for: \(nextUpdateTime)")
+                }
             }
         }
     }
@@ -97,8 +114,10 @@ class ComplicationUpdateManager: NSObject {
     // MARK: - Private Implementation
     
     private func setupComplicationScheduling() {
-        // Initial scheduling
-        scheduleNextComplicationUpdate()
+        // Delay initial scheduling to ensure app is fully ready
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) { [weak self] in
+            self?.scheduleNextComplicationUpdate()
+        }
         
         // Listen for complication changes
         NotificationCenter.default.addObserver(
@@ -140,7 +159,7 @@ class ComplicationUpdateManager: NSObject {
                     self?.lastComplicationUpdate = Date()
                     
                 case .failure(let error):
-                    print("ComplicationUpdateManager: Failed to fetch weather data: \(error)")
+                    print("ComplicationUpdateManager: Failed to fetch weather data: \(error.localizedDescription)")
                     // Use cached data if available, or fallback data
                     self?.updateComplicationTimelines(weatherData: WeatherData.fallbackData, location: currentLocation)
                 }
@@ -237,22 +256,6 @@ class ComplicationUpdateManager: NSObject {
             indoorTemperature: baseData.indoorTemperature,
             indoorHumidity: baseData.indoorHumidity
         )
-    }
-    
-    private func scheduleBackgroundFallback() {
-        // Fallback scheduling with shorter interval if main scheduling fails
-        let fallbackTime = Date().addingTimeInterval(10 * 60) // 10 minutes fallback
-        
-        WKApplication.shared().scheduleBackgroundRefresh(
-            withPreferredDate: fallbackTime,
-            userInfo: nil
-        ) { error in
-            if let error = error {
-                print("ComplicationUpdateManager: Fallback scheduling also failed: \(error)")
-            } else {
-                print("ComplicationUpdateManager: Fallback update scheduled for: \(fallbackTime)")
-            }
-        }
     }
 }
 

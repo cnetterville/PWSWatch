@@ -16,37 +16,17 @@ class ComplicationDataProvider: ObservableObject {
     private var cancellables = Set<AnyCancellable>()
     private let locationManager = LocationManager.shared
     
-    // Lazy reference to avoid circular dependency during initialization
-    private lazy var updateManager = UpdateManager.shared
-    
     private init() {
-        // Delay setup to avoid circular dependency issues
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-            self.setupUpdateObservers()
-        }
+        print("ComplicationDataProvider: Initialized")
     }
     
     deinit {
         NotificationCenter.default.removeObserver(self)
     }
     
-    // MARK: - Update Integration
-    
-    private func setupUpdateObservers() {
-        // Listen for weather data updates from UpdateManager
-        NotificationCenter.default.addObserver(
-            forName: Notification.Name("WeatherDataUpdated"),
-            object: nil,
-            queue: .main
-        ) { [weak self] _ in
-            print("ComplicationDataProvider: Received weather data update, refreshing complications")
-            self?.refreshComplications()
-        }
-    }
-    
     // MARK: - Complication Management
     
-    /// Refresh all active complications - called by UpdateManager
+    /// Refresh all active complications
     func refreshComplications() {
         let server = CLKComplicationServer.sharedInstance()
         
@@ -91,37 +71,9 @@ class ComplicationDataProvider: ObservableObject {
         }
     }
     
-    /// Force refresh complications - delegates to UpdateManager
+    /// Force refresh complications - triggers ComplicationUpdateManager
     func forceRefreshWithCurrentLocation() {
         print("ComplicationDataProvider: Force refresh requested")
-        updateManager.requestUpdate(force: true, reason: "Force refresh from complications")
-    }
-    
-    /// Handle background refresh - delegates to UpdateManager
-    func handleBackgroundRefresh() {
-        print("ComplicationDataProvider: Background refresh delegated to UpdateManager")
-        // UpdateManager handles this centrally now
-    }
-    
-    /// Check if complications need updating - delegates to UpdateManager
-    func shouldUpdateComplications(lastUpdate: Date?) -> Bool {
-        return updateManager.needsUpdate
-    }
-}
-
-// MARK: - Legacy Support (Deprecated)
-
-extension ComplicationDataProvider {
-    
-    /// Legacy method - now delegates to UpdateManager
-    @available(*, deprecated, message: "Use UpdateManager.shared.requestUpdate() instead")
-    func scheduleComplicationRefresh() {
-        updateManager.requestUpdate(force: false, reason: "Legacy schedule refresh")
-    }
-    
-    /// Legacy method - now delegates to UpdateManager  
-    @available(*, deprecated, message: "Use UpdateManager.shared.requestUpdate() instead")
-    func refreshComplicationsIfNeeded() {
-        updateManager.requestUpdate(force: false, reason: "Legacy refresh if needed")
+        ComplicationUpdateManager.shared.updateComplicationsNow()
     }
 }

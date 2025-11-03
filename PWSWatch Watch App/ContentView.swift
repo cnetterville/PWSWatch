@@ -1,34 +1,37 @@
 import SwiftUI
 
 struct ContentView: View {
-    @ObservedObject private var viewModel = WeatherViewModel()
+    @EnvironmentObject private var viewModel: WeatherViewModel
     @ObservedObject private var locationManager = LocationManager.shared
     
     var body: some View {
-        NavigationView {
-            VStack {
-                if viewModel.isLoading && viewModel.weatherData == nil {
-                    loadingView
-                } else if let weatherData = viewModel.weatherData {
-                    WeatherView(weatherData: weatherData)
-                        .refreshable {
-                            viewModel.refreshData()
+        TabView(selection: $locationManager.selectedLocationIndex) {
+            ForEach(0..<locationManager.availableLocations.count, id: \.self) { index in
+                NavigationView {
+                    VStack {
+                        if viewModel.isLoading && viewModel.weatherData == nil {
+                            loadingView
+                        } else if let weatherData = viewModel.weatherData {
+                            WeatherView(weatherData: weatherData)
+                        } else {
+                            noDataView
                         }
-                } else {
-                    noDataView
+                        
+                        // Show error banner if there is one (but don't hide weather data)
+                        if let errorMessage = viewModel.errorMessage, viewModel.weatherData != nil {
+                            errorBanner(errorMessage)
+                        }
+                    }
+                    .navigationTitle(locationManager.availableLocations[index].name)
+                    .navigationBarTitleDisplayMode(.inline)
                 }
-                
-                // Show error message if there is one, but don't hide weather data
-                if viewModel.errorMessage != nil {
-                    errorMessage
-                        .padding(.bottom, 8)
-                }
+                .tag(index)
             }
-            .navigationTitle(locationManager.currentLocation.name)
-            .navigationBarTitleDisplayMode(.inline)
-            .onAppear {
-                viewModel.loadWeatherData()
-            }
+        }
+        .tabViewStyle(.page)
+        .onAppear {
+            print("ContentView: Appeared, loading weather data")
+            viewModel.loadWeatherData()
         }
     }
     
@@ -37,42 +40,31 @@ struct ContentView: View {
             ProgressView()
                 .scaleEffect(1.5)
             
-            VStack(spacing: 4) {
-                Text("Loading Weather Data")
-                    .font(.headline)
-                
-                Text("Pull down to refresh or check your connection")
-                    .font(.caption)
-                    .foregroundColor(.secondary)
-                    .multilineTextAlignment(.center)
-            }
+            Text("Loading Weather")
+                .font(.headline)
             
-            // Add a timeout indicator and manual retry button
-            if viewModel.isLoading {
-                Button("Retry") {
-                    viewModel.refreshData()
-                }
-                .buttonStyle(.bordered)
-                .padding(.top, 8)
-            }
+            Text(locationManager.currentLocation.name)
+                .font(.caption)
+                .foregroundColor(.secondary)
         }
         .padding()
     }
     
     private var noDataView: some View {
         VStack(spacing: 16) {
-            Image(systemName: "cloud.slash")
+            Image(systemName: "cloud.bolt")
                 .font(.system(size: 48))
                 .foregroundColor(.secondary)
             
-            VStack(spacing: 4) {
-                Text("No Weather Data")
-                    .font(.headline)
-                
-                Text("Unable to load weather information")
+            Text("No Weather Data")
+                .font(.headline)
+            
+            if let errorMessage = viewModel.errorMessage {
+                Text(errorMessage)
                     .font(.caption)
                     .foregroundColor(.secondary)
                     .multilineTextAlignment(.center)
+                    .padding(.horizontal)
             }
             
             Button("Retry") {
@@ -83,41 +75,25 @@ struct ContentView: View {
         .padding()
     }
     
-    @ViewBuilder
-    private var errorMessage: some View {
-        if let errorMessage = viewModel.errorMessage {
-            VStack(spacing: 8) {
-                HStack {
-                    Image(systemName: "exclamationmark.triangle.fill")
-                        .foregroundColor(.orange)
-                    
-                    Text("Connection Issue")
-                        .font(.caption.bold())
-                }
-                
-                Text(errorMessage)
-                    .font(.caption2)
-                    .foregroundColor(.secondary)
-                    .multilineTextAlignment(.center)
-                
-                Button("Retry") {
-                    viewModel.refreshData()
-                }
+    private func errorBanner(_ message: String) -> some View {
+        HStack(spacing: 8) {
+            Image(systemName: "exclamationmark.triangle.fill")
+                .foregroundColor(.orange)
                 .font(.caption)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 4)
-                .background(Color.blue)
-                .foregroundColor(.white)
-                .cornerRadius(8)
-            }
-            .padding(12)
-            .background(Color.orange.opacity(0.1))
-            .cornerRadius(12)
-            .padding(.horizontal)
+            
+            Text(message)
+                .font(.caption2)
+                .foregroundColor(.secondary)
+                .lineLimit(2)
         }
+        .padding(8)
+        .background(Color.orange.opacity(0.2))
+        .cornerRadius(8)
+        .padding(.horizontal)
     }
 }
 
 #Preview {
     ContentView()
+        .environmentObject(WeatherViewModel())
 }

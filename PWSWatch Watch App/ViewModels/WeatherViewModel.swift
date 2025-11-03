@@ -16,8 +16,10 @@ class WeatherViewModel: ObservableObject {
     @Published var lastUpdateTime: Date?
     
     private let locationManager = LocationManager.shared
-    private let updateManager = UpdateManager.shared
+    private let weatherService = WeatherService.shared
     private var cancellables = Set<AnyCancellable>()
+    private var hasLoadedInitialData = false
+    private var updateTimer: Timer?
     
     var currentLocation: Location {
         return locationManager.currentLocation
@@ -28,119 +30,128 @@ class WeatherViewModel: ObservableObject {
     }
     
     init() {
-        setupUpdateObservers()
-        
-        // Request initial data load through UpdateManager
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-            self.updateManager.requestUpdate(force: true, reason: "ViewModel initialization")
-        }
+        print("WeatherViewModel: Initializing")
+        setupLocationObserver()
     }
     
     deinit {
-        NotificationCenter.default.removeObserver(self)
+        updateTimer?.invalidate()
+        cancellables.removeAll()
     }
     
-    // MARK: - Update Integration
+    // MARK: - Setup
     
-    private func setupUpdateObservers() {
-        // Subscribe to UpdateManager's loading state
-        updateManager.$isUpdating
-            .receive(on: DispatchQueue.main)
-            .assign(to: \.isLoading, on: self)
-            .store(in: &cancellables)
-        
-        // Subscribe to UpdateManager's last update time
-        updateManager.$lastUpdateTime
-            .receive(on: DispatchQueue.main)
-            .assign(to: \.lastUpdateTime, on: self)
-            .store(in: &cancellables)
-        
-        // Subscribe to UpdateManager's errors
-        updateManager.$updateError
-            .receive(on: DispatchQueue.main)
-            .map { $0?.localizedDescription }
-            .assign(to: \.errorMessage, on: self)
-            .store(in: &cancellables)
-        
-        // Listen for weather data updates
-        NotificationCenter.default.addObserver(
-            forName: Notification.Name("WeatherDataUpdated"),
-            object: nil,
-            queue: .main
-        ) { [weak self] notification in
-            if let weatherData = notification.object as? WeatherData {
-                self?.weatherData = weatherData
-                self?.errorMessage = nil
+    private func setupLocationObserver() {
+        // Only observe location changes
+        locationManager.$selectedLocationIndex
+            .dropFirst() // Skip initial value
+            .removeDuplicates()
+            .debounce(for: .milliseconds(300), scheduler: DispatchQueue.main)
+            .sink { [weak self] _ in
+                print("WeatherViewModel: Location changed, refreshing")
+                self?.refreshData()
             }
-        }
+            .store(in: &cancellables)
     }
     
     // MARK: - Public Interface
     
-    /// Load weather data through UpdateManager
+    /// Load weather data - call this once on view appear
     func loadWeatherData() {
-        updateManager.requestUpdate(force: false, reason: "Manual load request")
+        guard !hasLoadedInitialData else {
+            print("WeatherViewModel: Already loaded")
+            return
+        }
+        
+        print("WeatherViewModel: Loading initial data")
+        hasLoadedInitialData = true
+        fetchWeatherData()
+        startPeriodicUpdates()
     }
     
     /// Force refresh data
     func refreshData() {
-        updateManager.requestUpdate(force: true, reason: "Manual refresh")
+        print("WeatherViewModel: Refreshing data")
+        fetchWeatherData()
     }
     
     /// Navigate to next location
     func nextLocation() {
         locationManager.nextLocation()
-        // UpdateManager will automatically trigger update due to location change
     }
     
     /// Navigate to previous location
     func previousLocation() {
         locationManager.previousLocation()
-        // UpdateManager will automatically trigger update due to location change
     }
     
-    /// Handle background refresh - delegates to UpdateManager
-    func handleBackgroundRefresh() {
-        // UpdateManager handles this centrally now
-        print("WeatherViewModel: Background refresh delegated to UpdateManager")
+    // MARK: - Private Methods
+    
+    private func fetchWeatherData() {
+        guard !isLoading else {
+            print("WeatherViewModel: Already loading, skipping")
+            return
+        }
+        
+        isLoading = true
+        errorMessage = nil
+        let location = currentLocation
+        
+        weatherService.fetchWeatherData(for: location) { [weak self] result in
+            DispatchQueue.main.async {
+                self?.isLoading = false
+                
+                switch result {
+                case .success(let data):
+                    print("WeatherViewModel: Got weather data for \(location.name)")
+                    self?.weatherData = data
+                    self?.lastUpdateTime = Date()
+                    self?.errorMessage = nil
+                    
+                case .failure(let error):
+                    print("WeatherViewModel: Error loading data: \(error.localizedDescription)")
+                    self?.errorMessage = error.localizedDescription
+                }
+            }
+        }
+    }
+    
+    private func startPeriodicUpdates() {
+        // Stop any existing timer first
+        updateTimer?.invalidate()
+        updateTimer = nil
+        
+        // Update every 5 minutes when app is active
+        print("WeatherViewModel: Starting periodic updates (every 5 minutes)")
+        updateTimer = Timer.scheduledTimer(withTimeInterval: 300, repeats: true) { [weak self] _ in
+            print("WeatherViewModel: Periodic update triggered")
+            self?.fetchWeatherData()
+        }
+        
+        // Make sure timer runs on main run loop
+        if let timer = updateTimer {
+            RunLoop.main.add(timer, forMode: .common)
+        }
     }
     
     // MARK: - Helper Methods
     
     /// Format the last update time for display
     func formattedLastUpdate() -> String {
-        return updateManager.timeSinceLastUpdate()
-    }
-    
-    /// Check if data needs updating
-    var needsUpdate: Bool {
-        return updateManager.needsUpdate
-    }
-    
-    /// Check if data is stale
-    var isDataStale: Bool {
-        return updateManager.isDataStale
-    }
-    
-    /// Get detailed update status for debugging
-    func getUpdateStatus() -> String {
-        let status = [
-            "Last update: \(formattedLastUpdate())",
-            "Needs update: \(needsUpdate)",
-            "Is stale: \(isDataStale)",
-            "Currently updating: \(isLoading)"
-        ]
-        return status.joined(separator: "\n")
-    }
-}
-
-// MARK: - Legacy Support
-
-extension WeatherViewModel {
-    
-    /// Legacy timer-based refresh - now uses UpdateManager
-    @available(*, deprecated, message: "UpdateManager handles periodic refreshes automatically")
-    private func setupPeriodicRefresh() {
-        // No longer needed - UpdateManager handles this
+        guard let lastUpdate = lastUpdateTime else { return "Never" }
+        
+        let timeSince = Date().timeIntervalSince(lastUpdate)
+        let minutes = Int(timeSince / 60)
+        
+        if minutes < 1 {
+            return "Just now"
+        } else if minutes == 1 {
+            return "1 minute ago"
+        } else if minutes < 60 {
+            return "\(minutes) minutes ago"
+        } else {
+            let hours = minutes / 60
+            return "\(hours) hour\(hours == 1 ? "" : "s") ago"
+        }
     }
 }

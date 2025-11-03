@@ -287,7 +287,9 @@ class LocationManager: ObservableObject {
             complicationServer.reloadTimeline(for: complication)
         }
         
-        ComplicationDataProvider.shared.forceRefreshWithCurrentLocation()
+        // ComplicationDataProvider.shared.forceRefreshWithCurrentLocation()
+        
+        ComplicationUpdateManager.shared.updateComplicationsNow()
     }
     
     // MARK: - Manual User Actions
