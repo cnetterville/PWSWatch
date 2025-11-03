@@ -32,6 +32,8 @@ struct ContentView: View {
 struct WeatherStationView: View {
     let index: Int
     @EnvironmentObject private var viewModel: WeatherViewModel
+    @State private var localWeatherData: WeatherData?
+    @State private var isLoadingLocal = false
     
     private var location: Location {
         LocationManager.shared.availableLocations[safe: index] ?? Location(
@@ -45,22 +47,64 @@ struct WeatherStationView: View {
     var body: some View {
         NavigationView {
             VStack {
-                if viewModel.isLoading && viewModel.weatherData == nil {
+                if isLoadingLocal && localWeatherData == nil {
                     loadingView
-                } else if let weatherData = viewModel.weatherData {
+                } else if let weatherData = localWeatherData {
                     WeatherView(weatherData: weatherData)
+                        .refreshable {
+                            await refreshData()
+                        }
                 } else {
                     noDataView
                 }
                 
                 // Show error banner if there is one (but don't hide weather data)
-                if let errorMessage = viewModel.errorMessage, viewModel.weatherData != nil {
+                if let errorMessage = viewModel.errorMessage, localWeatherData != nil {
                     errorBanner(errorMessage)
                 }
             }
             .navigationTitle(location.name)
             .navigationBarTitleDisplayMode(.inline)
         }
+        .onAppear {
+            // Load cached data immediately
+            localWeatherData = viewModel.weatherData(for: location)
+            
+            // Fetch fresh data if none cached or if data is stale
+            if localWeatherData == nil || shouldRefreshData() {
+                print("WeatherStationView: Loading data for \(location.name)")
+                isLoadingLocal = true
+                viewModel.fetchWeatherData(for: location)
+                
+                // Set timeout for loading state
+                DispatchQueue.main.asyncAfter(deadline: .now() + 10.0) {
+                    isLoadingLocal = false
+                }
+            }
+        }
+        .onReceive(viewModel.$weatherDataCache) { cache in
+            // Update local data when cache changes
+            if let newData = cache[location.macAddress] {
+                print("WeatherStationView: Received data update for \(location.name)")
+                localWeatherData = newData
+                isLoadingLocal = false
+            }
+        }
+    }
+    
+    private func shouldRefreshData() -> Bool {
+        guard let data = localWeatherData else { return true }
+        // Refresh if data is older than 5 minutes
+        let dataAge = Date().timeIntervalSince(data.timestamp)
+        return dataAge > 300
+    }
+    
+    private func refreshData() async {
+        isLoadingLocal = true
+        viewModel.fetchWeatherData(for: location)
+        // Wait for the refresh
+        try? await Task.sleep(nanoseconds: 5_000_000_000) // 5 seconds
+        isLoadingLocal = false
     }
     
     private var loadingView: some View {

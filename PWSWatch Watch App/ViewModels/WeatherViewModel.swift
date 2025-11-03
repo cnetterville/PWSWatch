@@ -15,6 +15,8 @@ class WeatherViewModel: ObservableObject {
     @Published var errorMessage: String?
     @Published var lastUpdateTime: Date?
     
+    @Published var weatherDataCache: [String: WeatherData] = [:]
+    
     private let locationManager = LocationManager.shared
     private let weatherService = WeatherService.shared
     private var cancellables = Set<AnyCancellable>()
@@ -27,6 +29,10 @@ class WeatherViewModel: ObservableObject {
     
     var locationCount: Int {
         return Location.allLocations.count
+    }
+    
+    func weatherData(for location: Location) -> WeatherData? {
+        return weatherDataCache[location.macAddress]
     }
     
     init() {
@@ -75,6 +81,45 @@ class WeatherViewModel: ObservableObject {
         fetchWeatherData()
     }
     
+    /// Fetch data for a specific location (used by individual station views)
+    func fetchWeatherData(for location: Location) {
+        print("WeatherViewModel: Fetching data for \(location.name)")
+        
+        // Check if we have recent cached data to avoid rate limiting
+        if let cachedData = weatherDataCache[location.macAddress] {
+            let cacheAge = Date().timeIntervalSince(cachedData.timestamp)
+            if cacheAge < 60 { // Less than 1 minute old
+                print("WeatherViewModel: Using very recent cache for \(location.name) (age: \(Int(cacheAge))s)")
+                return
+            }
+        }
+        
+        weatherService.fetchWeatherData(for: location) { [weak self] result in
+            DispatchQueue.main.async {
+                switch result {
+                case .success(let data):
+                    print("WeatherViewModel: Got weather data for \(location.name)")
+                    // Store in cache by location
+                    self?.weatherDataCache[location.macAddress] = data
+                    
+                    // If this is the current location, also update main weatherData
+                    if location.macAddress == self?.currentLocation.macAddress {
+                        self?.weatherData = data
+                        self?.lastUpdateTime = Date()
+                    }
+                    
+                    self?.errorMessage = nil
+                    
+                case .failure(let error):
+                    print("WeatherViewModel: Error loading data for \(location.name): \(error.localizedDescription)")
+                    if location.macAddress == self?.currentLocation.macAddress {
+                        self?.errorMessage = error.localizedDescription
+                    }
+                }
+            }
+        }
+    }
+    
     /// Navigate to next location
     func nextLocation() {
         locationManager.nextLocation()
@@ -97,22 +142,12 @@ class WeatherViewModel: ObservableObject {
         errorMessage = nil
         let location = currentLocation
         
-        weatherService.fetchWeatherData(for: location) { [weak self] result in
-            DispatchQueue.main.async {
-                self?.isLoading = false
-                
-                switch result {
-                case .success(let data):
-                    print("WeatherViewModel: Got weather data for \(location.name)")
-                    self?.weatherData = data
-                    self?.lastUpdateTime = Date()
-                    self?.errorMessage = nil
-                    
-                case .failure(let error):
-                    print("WeatherViewModel: Error loading data: \(error.localizedDescription)")
-                    self?.errorMessage = error.localizedDescription
-                }
-            }
+        // Use the new method
+        fetchWeatherData(for: location)
+        
+        // Set loading to false after a short delay
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
+            self?.isLoading = false
         }
     }
     
