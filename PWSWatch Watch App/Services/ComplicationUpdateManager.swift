@@ -384,9 +384,9 @@ struct ComplicationTemplateFactory {
     private static func createCircularSmallTemplate(with weatherData: WeatherData) -> CLKComplicationTemplateCircularSmallSimpleText {
         let textProvider: CLKTextProvider
         if let temp = weatherData.temperature {
-            textProvider = CLKSimpleTextProvider(text: "\(Int(temp))")
+            textProvider = CLKSimpleTextProvider(text: "\(Int(temp))°")
         } else {
-            textProvider = CLKSimpleTextProvider(text: "72")
+            textProvider = CLKSimpleTextProvider(text: "72°")
         }
         
         return CLKComplicationTemplateCircularSmallSimpleText(textProvider: textProvider)
@@ -468,7 +468,31 @@ struct ComplicationTemplateFactory {
             centerTextProvider = CLKSimpleTextProvider(text: "72°")
         }
         
-        let gaugeProvider = CLKSimpleGaugeProvider(style: .fill, gaugeColor: UIColor.clear, fillFraction: 1.0)
+        // Use humidity as a gauge around the temperature
+        let fillFraction: Float
+        if let humidity = weatherData.humidity {
+            fillFraction = Float(humidity / 100.0)
+        } else {
+            fillFraction = 0.65
+        }
+        
+        // Color the gauge based on conditions
+        let gaugeColor: UIColor
+        if let rainRate = weatherData.rainRate, rainRate > 0 {
+            gaugeColor = UIColor(red: 0.0, green: 0.48, blue: 1.0, alpha: 1.0) // Blue for rain
+        } else if let humidity = weatherData.humidity, humidity > 80 {
+            gaugeColor = UIColor(red: 0.56, green: 0.56, blue: 0.58, alpha: 1.0) // Gray for high humidity
+        } else if let solarRadiation = weatherData.solarRadiation, solarRadiation > 500 {
+            gaugeColor = UIColor(red: 1.0, green: 0.8, blue: 0.0, alpha: 1.0) // Yellow for sunny
+        } else {
+            gaugeColor = UIColor(red: 1.0, green: 0.58, blue: 0.0, alpha: 1.0) // Orange for partly cloudy
+        }
+        
+        let gaugeProvider = CLKSimpleGaugeProvider(
+            style: .fill,
+            gaugeColor: gaugeColor,
+            fillFraction: fillFraction
+        )
         
         return CLKComplicationTemplateGraphicCircularClosedGaugeText(
             gaugeProvider: gaugeProvider,
