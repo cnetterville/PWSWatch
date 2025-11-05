@@ -16,6 +16,7 @@ class WeatherViewModel: ObservableObject {
     @Published var lastUpdateTime: Date?
     
     @Published var weatherDataCache: [String: WeatherData] = [:]
+    @Published var errorCache: [String: String] = [:]  // Track errors per location
     
     private let locationManager = LocationManager.shared
     private let weatherService = WeatherService.shared
@@ -33,6 +34,10 @@ class WeatherViewModel: ObservableObject {
     
     func weatherData(for location: Location) -> WeatherData? {
         return weatherDataCache[location.macAddress]
+    }
+    
+    func error(for location: Location) -> String? {
+        return errorCache[location.macAddress]
     }
     
     init() {
@@ -85,6 +90,9 @@ class WeatherViewModel: ObservableObject {
     func fetchWeatherData(for location: Location) {
         print("WeatherViewModel: Fetching data for \(location.name)")
         
+        // Clear previous error for this location
+        errorCache[location.macAddress] = nil
+        
         // Check if we have recent cached data to avoid rate limiting
         if let cachedData = weatherDataCache[location.macAddress] {
             let cacheAge = Date().timeIntervalSince(cachedData.timestamp)
@@ -98,22 +106,37 @@ class WeatherViewModel: ObservableObject {
             DispatchQueue.main.async {
                 switch result {
                 case .success(let data):
-                    print("WeatherViewModel: Got weather data for \(location.name)")
+                    print("✅ WeatherViewModel: Got weather data for \(location.name)")
+                    print("   Temperature: \(data.temperature?.description ?? "nil")")
+                    print("   Humidity: \(data.humidity?.description ?? "nil")")
+                    
                     // Store in cache by location
                     self?.weatherDataCache[location.macAddress] = data
+                    
+                    // Clear error for this location
+                    self?.errorCache[location.macAddress] = nil
                     
                     // If this is the current location, also update main weatherData
                     if location.macAddress == self?.currentLocation.macAddress {
                         self?.weatherData = data
                         self?.lastUpdateTime = Date()
+                        self?.errorMessage = nil
                     }
                     
-                    self?.errorMessage = nil
-                    
                 case .failure(let error):
-                    print("WeatherViewModel: Error loading data for \(location.name): \(error.localizedDescription)")
+                    print("❌ WeatherViewModel: Error loading data for \(location.name): \(error.localizedDescription)")
+                    
+                    // Store error for this specific location
+                    self?.errorCache[location.macAddress] = error.localizedDescription
+                    
+                    // Show the error to the user if this is the current location
                     if location.macAddress == self?.currentLocation.macAddress {
-                        self?.errorMessage = error.localizedDescription
+                        self?.errorMessage = "Failed to load data: \(error.localizedDescription)"
+                        
+                        // Don't clear existing data - keep showing stale data if available
+                        if self?.weatherData == nil {
+                            print("⚠️ WeatherViewModel: No cached data available, user will see error")
+                        }
                     }
                 }
             }

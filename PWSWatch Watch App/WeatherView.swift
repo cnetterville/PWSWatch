@@ -28,6 +28,11 @@ struct WeatherView: View {
                 }
                 .padding(.top, 8)
                 
+                // Update time
+                Text(formattedUpdateTime)
+                    .font(.caption2)
+                    .foregroundColor(.secondary)
+                
                 // Additional weather metrics in a list format
                 VStack(spacing: 8) {
                     // Outdoor metrics
@@ -106,6 +111,26 @@ struct WeatherView: View {
                     }
                 }
                 .padding(.bottom, 8)
+            }
+        }
+    }
+    
+    private var formattedUpdateTime: String {
+        let timeSince = Date().timeIntervalSince(weatherData.timestamp)
+        let minutes = Int(timeSince / 60)
+        
+        if minutes < 1 {
+            return "Updated just now"
+        } else if minutes == 1 {
+            return "Updated 1 minute ago"
+        } else if minutes < 60 {
+            return "Updated \(minutes) minutes ago"
+        } else {
+            let hours = minutes / 60
+            if hours == 1 {
+                return "Updated 1 hour ago"
+            } else {
+                return "Updated \(hours) hours ago"
             }
         }
     }

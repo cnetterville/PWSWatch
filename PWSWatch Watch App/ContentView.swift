@@ -34,6 +34,7 @@ struct WeatherStationView: View {
     @EnvironmentObject private var viewModel: WeatherViewModel
     @State private var localWeatherData: WeatherData?
     @State private var isLoadingLocal = false
+    @State private var localError: String?
     
     private var location: Location {
         LocationManager.shared.availableLocations[safe: index] ?? Location(
@@ -59,7 +60,7 @@ struct WeatherStationView: View {
                 }
                 
                 // Show error banner if there is one (but don't hide weather data)
-                if let errorMessage = viewModel.errorMessage, localWeatherData != nil {
+                if let errorMessage = localError, localWeatherData != nil {
                     errorBanner(errorMessage)
                 }
             }
@@ -67,8 +68,11 @@ struct WeatherStationView: View {
             .navigationBarTitleDisplayMode(.inline)
         }
         .onAppear {
+            print("WeatherStationView: Appeared for \(location.name)")
+            
             // Load cached data immediately
             localWeatherData = viewModel.weatherData(for: location)
+            localError = viewModel.error(for: location)
             
             // Fetch fresh data if none cached or if data is stale
             if localWeatherData == nil || shouldRefreshData() {
@@ -90,6 +94,13 @@ struct WeatherStationView: View {
                 isLoadingLocal = false
             }
         }
+        .onReceive(viewModel.$errorCache) { errorCache in
+            // Update local error when error cache changes
+            localError = errorCache[location.macAddress]
+            if localError != nil {
+                isLoadingLocal = false
+            }
+        }
     }
     
     private func shouldRefreshData() -> Bool {
@@ -101,6 +112,7 @@ struct WeatherStationView: View {
     
     private func refreshData() async {
         isLoadingLocal = true
+        localError = nil
         viewModel.fetchWeatherData(for: location)
         // Wait for the refresh
         try? await Task.sleep(nanoseconds: 5_000_000_000) // 5 seconds
@@ -131,7 +143,7 @@ struct WeatherStationView: View {
             Text("No Weather Data")
                 .font(.headline)
             
-            if let errorMessage = viewModel.errorMessage {
+            if let errorMessage = localError {
                 Text(errorMessage)
                     .font(.caption)
                     .foregroundColor(.secondary)
@@ -140,7 +152,9 @@ struct WeatherStationView: View {
             }
             
             Button("Retry") {
-                viewModel.refreshData()
+                isLoadingLocal = true
+                localError = nil
+                viewModel.fetchWeatherData(for: location)
             }
             .buttonStyle(.bordered)
         }
