@@ -40,6 +40,7 @@ class WatchConnectivityManager: NSObject, ObservableObject {
     
     @Published var receivedLocations: [SharedConfigurableLocation] = []
     @Published var selectedLocationIndex: Int = 0
+    @Published var weatherDataCache: [String: WeatherData] = [:]
     
     private var lastRequestTime: Date = .distantPast
     
@@ -128,6 +129,21 @@ extension WatchConnectivityManager: WCSessionDelegate {
         if let locationsData = message["locations"] as? Data {
             if processReceivedLocations(locationsData) {
                 shouldNotify = true
+            }
+        }
+        
+        if let weatherData = message["weatherData"] as? Data,
+           let locationIdentifier = message["locationIdentifier"] as? String {
+            do {
+                let decoder = JSONDecoder()
+                let weather = try decoder.decode(WeatherData.self, from: weatherData)
+                
+                // Use locationIdentifier (now macAddress) as the key
+                self.weatherDataCache[locationIdentifier] = weather
+                shouldNotify = true
+                
+            } catch {
+                print("WatchConnectivityManager: Error decoding weather data")
             }
         }
         

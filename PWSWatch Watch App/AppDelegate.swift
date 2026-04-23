@@ -6,40 +6,29 @@
 //
 
 import WatchKit
-import ClockKit
 import Foundation
+import WidgetKit
 
 class AppDelegate: NSObject, WKApplicationDelegate {
     
     func applicationDidFinishLaunching() {
         print("AppDelegate: Application did finish launching")
         
-        // Start the complication update system
-        ComplicationUpdateManager.shared.start()
-        
         // Schedule background refresh
         scheduleBackgroundRefresh()
         
-        // Reload complications
-        reloadActiveComplications()
+        // Write location data to App Group for widget extension
+        LocationManager.shared.writeCurrentLocationToAppGroupPublic()
+        WidgetCenter.shared.reloadAllTimelines()
     }
     
     func applicationDidBecomeActive() {
         print("AppDelegate: Application did become active")
-        
-        // Check if complications need update
-        if ComplicationUpdateManager.shared.complicationsNeedUpdate {
-            ComplicationUpdateManager.shared.updateComplicationsNow()
-        }
+        WidgetCenter.shared.reloadAllTimelines()
     }
-    
+
     func applicationWillResignActive() {
         print("AppDelegate: Application will resign active")
-        
-        // Schedule complication updates
-        ComplicationUpdateManager.shared.scheduleNextComplicationUpdate()
-        
-        // Schedule next background refresh
         scheduleBackgroundRefresh()
     }
     
@@ -71,16 +60,11 @@ class AppDelegate: NSObject, WKApplicationDelegate {
     
     private func handleAppRefreshBackgroundTask(_ task: WKApplicationRefreshBackgroundTask) {
         print("AppDelegate: Handling app refresh background task")
-        
-        Task {
-            // Handle complication updates in background
-            await ComplicationUpdateManager.shared.handleComplicationBackgroundRefresh()
-            
-            DispatchQueue.main.async {
-                print("AppDelegate: Background task completed")
-                task.setTaskCompletedWithSnapshot(false)
-            }
-        }
+        // Write current location to App Group so the widget extension can fetch fresh data
+        LocationManager.shared.writeCurrentLocationToAppGroupPublic()
+        WidgetCenter.shared.reloadAllTimelines()
+        scheduleBackgroundRefresh()
+        task.setTaskCompletedWithSnapshot(false)
     }
     
     private func handleSnapshotRefreshBackgroundTask(_ task: WKSnapshotRefreshBackgroundTask) {
@@ -116,17 +100,5 @@ class AppDelegate: NSObject, WKApplicationDelegate {
         }
     }
     
-    private func reloadActiveComplications() {
-        let server = CLKComplicationServer.sharedInstance()
-        
-        guard let activeComplications = server.activeComplications else {
-            print("AppDelegate: No active complications to reload")
-            return
-        }
-        
-        print("AppDelegate: Reloading \(activeComplications.count) active complications")
-        for complication in activeComplications {
-            server.reloadTimeline(for: complication)
-        }
-    }
+
 }

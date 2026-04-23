@@ -6,10 +6,10 @@
 //
 
 import Foundation
-import ClockKit
 import Combine
 import WatchKit
 import WatchConnectivity
+import WidgetKit
 
 class LocationManager: ObservableObject {
     static let shared = LocationManager()
@@ -280,14 +280,21 @@ class LocationManager: ObservableObject {
     }
     
     private func requestComplicationRefresh() {
-        let complicationServer = CLKComplicationServer.sharedInstance()
-        guard let activeComplications = complicationServer.activeComplications else { return }
-        
-        for complication in activeComplications {
-            complicationServer.reloadTimeline(for: complication)
-        }
-        
-        // ComplicationUpdateManager.shared.updateComplicationsNow()
+        writeCurrentLocationToAppGroup()
+        WidgetCenter.shared.reloadAllTimelines()
+    }
+
+    func writeCurrentLocationToAppGroupPublic() {
+        writeCurrentLocationToAppGroup()
+    }
+
+    private func writeCurrentLocationToAppGroup() {
+        let loc = currentLocation
+        let defaults = UserDefaults(suiteName: "group.com.nettervile.pwsview")
+        defaults?.set(loc.name, forKey: "complication.locationName")
+        defaults?.set(loc.apiKey, forKey: "complication.apiKey")
+        defaults?.set(loc.applicationKey, forKey: "complication.applicationKey")
+        defaults?.set(loc.macAddress, forKey: "complication.macAddress")
     }
     
     // MARK: - Manual User Actions

@@ -33,6 +33,7 @@ class WeatherViewModel: ObservableObject {
     }
     
     func weatherData(for location: Location) -> WeatherData? {
+        // The cache key is the macAddress of the location
         return weatherDataCache[location.macAddress]
     }
     
@@ -60,6 +61,17 @@ class WeatherViewModel: ObservableObject {
             .debounce(for: .milliseconds(300), scheduler: DispatchQueue.main)
             .sink { [weak self] _ in
                 print("WeatherViewModel: Location changed, refreshing")
+                self?.refreshData()
+            }
+            .store(in: &cancellables)
+        
+        // Also observe changes in the weather data cache from the connectivity manager
+        WatchConnectivityManager.shared.$weatherDataCache
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] newCache in
+                print("WeatherViewModel: Weather data cache updated")
+                self?.weatherDataCache = newCache
+                // Refresh the view with the new data for the current location
                 self?.refreshData()
             }
             .store(in: &cancellables)
