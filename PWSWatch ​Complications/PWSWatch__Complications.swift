@@ -173,7 +173,7 @@ struct CircularComplicationView: View {
         Gauge(value: (entry.humidity ?? 0) / 100.0) {
             EmptyView()
         } currentValueLabel: {
-            Text(entry.temperature.map { "\(Int($0))°" } ?? "--")
+            Text(entry.temperature.map { "\(Int($0.rounded()))°" } ?? "--")
                 .font(.system(size: 20, weight: .bold))
                 .minimumScaleFactor(0.5)
                 .foregroundStyle(ringColor)
@@ -200,7 +200,7 @@ struct RectangularComplicationView: View {
                     HStack(alignment: .lastTextBaseline, spacing: 2) {
                         Image(systemName: entry.iconName)
                             .font(.system(size: 11))
-                        Text("\(Int(t))°")
+                        Text("\(Int(t.rounded()))°")
                             .font(.system(size: 18, weight: .light))
                     }
                 }
@@ -239,9 +239,9 @@ struct InlineComplicationView: View {
 
     var body: some View {
         if let t = entry.temperature, let h = entry.humidity {
-            Label("\(Int(t))° · \(Int(h))%", systemImage: entry.iconName)
+            Label("\(Int(t.rounded()))° · \(Int(h.rounded()))%", systemImage: entry.iconName)
         } else if let t = entry.temperature {
-            Label("\(Int(t))°", systemImage: entry.iconName)
+            Label("\(Int(t.rounded()))°", systemImage: entry.iconName)
         } else {
             Label("--°", systemImage: "thermometer")
         }
@@ -255,11 +255,11 @@ struct CornerComplicationView: View {
 
     var body: some View {
         if let t = entry.temperature {
-            Text("\(Int(t))°")
+            Text("\(Int(t.rounded()))°")
                 .font(.system(size: 20, weight: .medium))
                 .widgetLabel {
                     Label(
-                        entry.humidity.map { "\(Int($0))%" } ?? entry.locationName,
+                        entry.humidity.map { "\(Int($0.rounded()))%" } ?? entry.locationName,
                         systemImage: entry.iconName
                     )
                 }

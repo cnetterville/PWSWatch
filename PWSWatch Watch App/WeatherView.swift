@@ -41,13 +41,13 @@ struct WeatherView: View {
                     .font(.system(size: 26))
 
                 if let temp = weatherData.temperature {
-                    Text("\(Int(temp))°")
+                    Text("\(Int(temp.rounded()))°")
                         .font(.system(size: 52, weight: .thin))
                 }
             }
 
             if let feelsLike = weatherData.feelsLike {
-                Text("Feels like \(Int(feelsLike))°")
+                Text("Feels like \(Int(feelsLike.rounded()))°")
                     .font(.caption2)
                     .foregroundColor(.secondary)
             }
@@ -61,7 +61,7 @@ struct WeatherView: View {
         if let humidity = weatherData.humidity {
             WeatherMetricTile(
                 icon: "humidity.fill", iconColor: .blue,
-                value: "\(Int(humidity))", unit: "%", label: "Humidity"
+                value: "\(Int(humidity.rounded()))", unit: "%", label: "Humidity"
             )
         }
 
@@ -86,14 +86,14 @@ struct WeatherView: View {
         if let solar = weatherData.solarRadiation {
             WeatherMetricTile(
                 icon: "sparkles", iconColor: .yellow,
-                value: "\(Int(solar))", unit: "W/m²", label: "Solar"
+                value: "\(Int(solar.rounded()))", unit: "W/m²", label: "Solar"
             )
         }
 
         if let dewPoint = weatherData.dewPoint {
             WeatherMetricTile(
                 icon: "thermometer.and.liquid.waves", iconColor: .teal,
-                value: "\(Int(dewPoint))°", unit: "", label: "Dew Point"
+                value: "\(Int(dewPoint.rounded()))°", unit: "", label: "Dew Point"
             )
         }
 
@@ -121,14 +121,14 @@ struct WeatherView: View {
         if let indoorTemp = weatherData.indoorTemperature {
             WeatherMetricTile(
                 icon: "house.fill", iconColor: .orange,
-                value: "\(Int(indoorTemp))°", unit: "", label: "Indoor"
+                value: "\(Int(indoorTemp.rounded()))°", unit: "", label: "Indoor"
             )
         }
 
         if let indoorHumidity = weatherData.indoorHumidity {
             WeatherMetricTile(
                 icon: "humidity", iconColor: .mint,
-                value: "\(Int(indoorHumidity))", unit: "%", label: "Indoor RH"
+                value: "\(Int(indoorHumidity.rounded()))", unit: "%", label: "Indoor RH"
             )
         }
     }
@@ -228,7 +228,7 @@ struct WindTile: View {
             }
 
             HStack(alignment: .lastTextBaseline, spacing: 1) {
-                Text("\(Int(speed))")
+                Text("\(Int(speed.rounded()))")
                     .font(.system(size: 15, weight: .semibold, design: .rounded))
                     .foregroundColor(.primary)
                 Text("mph")
