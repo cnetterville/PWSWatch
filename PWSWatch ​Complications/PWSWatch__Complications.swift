@@ -158,7 +158,7 @@ struct WeatherComplicationEntryView: View {
 struct CircularComplicationView: View {
     let entry: WeatherEntry
 
-    private var ringColor: Color {
+    private var tempColor: Color {
         guard let temp = entry.temperature else { return .gray }
         switch temp {
         case ..<40:   return .blue
@@ -170,16 +170,11 @@ struct CircularComplicationView: View {
     }
 
     var body: some View {
-        Gauge(value: (entry.humidity ?? 0) / 100.0) {
-            EmptyView()
-        } currentValueLabel: {
-            Text(entry.temperature.map { "\(Int($0.rounded()))°" } ?? "--")
-                .font(.system(size: 20, weight: .bold))
-                .minimumScaleFactor(0.5)
-                .foregroundStyle(ringColor)
-        }
-        .gaugeStyle(.accessoryCircular)
-        .tint(ringColor)
+        Text(entry.temperature.map { "\(Int($0.rounded()))°" } ?? "--")
+            .font(.system(size: 36, weight: .bold, design: .rounded))
+            .minimumScaleFactor(0.3)
+            .scaledToFit()
+            .foregroundStyle(tempColor)
     }
 }
 
