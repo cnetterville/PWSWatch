@@ -187,44 +187,36 @@ struct RectangularComplicationView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(entry.locationName)
-                    .font(.system(size: 13, weight: .semibold))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
+            // Row 1: temperature + location
+            HStack(alignment: .lastTextBaseline) {
+                Text(entry.temperature.map { "\(Int($0.rounded()))°" } ?? "--")
+                    .font(.system(size: 30, weight: .bold))
                 Spacer()
-                if let t = entry.temperature {
-                    HStack(alignment: .lastTextBaseline, spacing: 2) {
-                        Image(systemName: entry.iconName)
-                            .font(.system(size: 11))
-                        Text("\(Int(t.rounded()))°")
-                            .font(.system(size: 18, weight: .light))
-                    }
-                }
-            }
-            HStack(spacing: 10) {
-                if let h = entry.humidity {
-                    Label("\(Int(h))%", systemImage: "humidity.fill")
-                }
-                if let w = entry.windSpeed {
-                    Label("\(Int(w))mph", systemImage: "wind")
-                }
-                if let u = entry.uvIndex {
-                    Label(String(format: "%.0f", u), systemImage: "sun.max.fill")
-                }
-            }
-            .font(.system(size: 11))
-            .foregroundStyle(.secondary)
-
-            if let r = entry.rainRate, r > 0 {
-                Label(String(format: "%.2f\" /hr", r), systemImage: "cloud.rain.fill")
-                    .font(.system(size: 11))
-                    .foregroundStyle(.blue)
-            } else if let s = entry.solarRadiation {
-                Label("\(Int(s)) W/m²", systemImage: "sparkles")
-                    .font(.system(size: 11))
+                Text(entry.locationName)
+                    .font(.system(size: 13, weight: .medium))
                     .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
             }
+            // Row 2: daily rain · wind · humidity
+            HStack {
+                Label(
+                    entry.rainDay.map { $0 > 0 ? String(format: "%.2f\"", $0) : "Dry" } ?? "--",
+                    systemImage: "cloud.rain.fill"
+                )
+                Spacer()
+                Label(
+                    entry.windSpeed.map { "\(Int($0))mph" } ?? "--",
+                    systemImage: "wind"
+                )
+                Spacer()
+                Label(
+                    entry.humidity.map { "\(Int($0))%" } ?? "--",
+                    systemImage: "humidity.fill"
+                )
+            }
+            .font(.system(size: 15, weight: .medium))
+            .imageScale(.small)
         }
     }
 }
