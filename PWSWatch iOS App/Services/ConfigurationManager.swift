@@ -97,10 +97,6 @@ public class ConfigurationManager: ObservableObject {
         if let data = userDefaults.data(forKey: locationsKey),
            let decodedLocations = try? JSONDecoder().decode([ConfigurableLocation].self, from: data) {
             locations = decodedLocations
-            // Sync with Watch after loading
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
-                self.watchConnectivity.sendLocationsToWatch(self.locations)
-            }
         } else {
             // If no saved locations, create default ones
             createDefaultLocations()
@@ -131,10 +127,5 @@ public class ConfigurationManager: ObservableObject {
         
         locations = defaultLocations
         saveLocations()
-        
-        // Sync with Watch
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
-            self.watchConnectivity.sendLocationsToWatch(self.locations)
-        }
     }
 }

@@ -15,19 +15,8 @@ struct ContentView: View {
         }
         .navigationTitle("PWSWatch")
         .onAppear {
-            // Ensure ConfigurationManager is initialized and syncs with Watch
             if !configManager.locations.isEmpty {
-                // Trigger sync by adding and removing a temporary location
-                let tempLocation = ConfigurableLocation(
-                    name: "SyncTest",
-                    apiKey: "temp",
-                    applicationKey: "temp",
-                    macAddress: "temp"
-                )
-                configManager.addLocation(tempLocation)
-                if let lastIndex = configManager.locations.lastIndex(where: { $0.name == "SyncTest" }) {
-                    configManager.removeLocations(at: IndexSet(integer: lastIndex))
-                }
+                WatchConnectivityManager.shared.sendLocationsToWatch(configManager.locations)
             }
         }
     }

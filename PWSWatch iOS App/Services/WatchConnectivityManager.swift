@@ -78,31 +78,6 @@ class WatchConnectivityManager: NSObject, ObservableObject {
         }
     }
     
-    func sendWeatherDataToWatch(_ weatherData: WeatherData, for location: ConfigurableLocation) {
-        guard WCSession.default.isPaired, WCSession.default.isWatchAppInstalled else {
-            return
-        }
-        
-        do {
-            let encoder = JSONEncoder()
-            let weatherData = try encoder.encode(weatherData)
-            
-            let message = [
-                "weatherData": weatherData,
-                "locationIdentifier": location.macAddress,
-                "timestamp": Date().timeIntervalSince1970
-            ] as [String: Any]
-            
-            if WCSession.default.isReachable {
-                WCSession.default.sendMessage(message, replyHandler: nil, errorHandler: { error in
-                    print("DEBUG iOS: Error sending weather data: \(error)")
-                })
-            }
-        } catch {
-            print("DEBUG iOS: Error encoding weather data: \(error)")
-        }
-    }
-    
     func sendSelectedLocationIndex(_ index: Int) {
         guard WCSession.default.isPaired, WCSession.default.isWatchAppInstalled else {
             return
@@ -157,24 +132,8 @@ class WatchConnectivityManager: NSObject, ObservableObject {
         print("DEBUG iOS: Performing manual sync to Watch")
         let locations = ConfigurationManager.shared.locations
         let selectedIndex = ConfigurationManager.shared.getSelectedLocationIndex()
-        
         sendLocationsToWatch(locations)
         sendSelectedLocationIndex(selectedIndex)
-        
-        // Also fetch and send weather data for each location
-        for location in locations {
-            WeatherService.shared.fetchWeatherData(for: location.toLegacyLocation()) { [weak self] result in
-                switch result {
-                case .success(let weatherData):
-                    self?.sendWeatherDataToWatch(weatherData, for: location)
-                case .failure(let error):
-                    print("DEBUG iOS: Error fetching weather data for manual sync: \(error)")
-                }
-            }
-        }
-        
-        // Also force context update for persistence
-        updateWatchContext(with: locations)
     }
 }
 
@@ -228,21 +187,7 @@ extension WatchConnectivityManager: WCSessionDelegate {
             print("DEBUG iOS: Watch requested locations")
             let locations = ConfigurationManager.shared.locations
             self.sendLocationsToWatch(locations)
-            
-            let selectedIndex = ConfigurationManager.shared.getSelectedLocationIndex()
-            self.sendSelectedLocationIndex(selectedIndex)
-            
-            // Also fetch and send weather data for each location
-            for location in locations {
-                WeatherService.shared.fetchWeatherData(for: location.toLegacyLocation()) { [weak self] result in
-                    switch result {
-                    case .success(let weatherData):
-                        self?.sendWeatherDataToWatch(weatherData, for: location)
-                    case .failure(let error):
-                        print("DEBUG iOS: Error fetching weather data for watch request: \(error)")
-                    }
-                }
-            }
+            self.sendSelectedLocationIndex(ConfigurationManager.shared.getSelectedLocationIndex())
         }
         
         // Handle selected location index updates from Watch
