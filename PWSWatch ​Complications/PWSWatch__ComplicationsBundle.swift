@@ -10,5 +10,9 @@ import SwiftUI
 struct PWSWatch__ComplicationsBundle: WidgetBundle {
     var body: some Widget {
         PWSWatch__Complications()
+        PWSRainComplication()
+        PWSWindComplication()
+        PWSUVComplication()
+        PWSHumidityComplication()
     }
 }

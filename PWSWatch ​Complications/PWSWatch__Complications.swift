@@ -18,12 +18,13 @@ struct WeatherEntry: TimelineEntry {
     let uvIndex: Double?
     let solarRadiation: Double?
     let rainRate: Double?
+    let rainDay: Double?
 
     static var placeholder: WeatherEntry {
         WeatherEntry(
             date: Date(), locationName: "Houston",
             temperature: 78, humidity: 72, windSpeed: 8,
-            windDirection: 180, uvIndex: 5, solarRadiation: 400, rainRate: 0
+            windDirection: 180, uvIndex: 5, solarRadiation: 400, rainRate: 0, rainDay: 0.52
         )
     }
 
@@ -78,7 +79,7 @@ struct WeatherProvider: TimelineProvider {
             guard let data else {
                 completion(WeatherEntry(date: Date(), locationName: locationName,
                                         temperature: nil, humidity: nil, windSpeed: nil,
-                                        windDirection: nil, uvIndex: nil, solarRadiation: nil, rainRate: nil))
+                                        windDirection: nil, uvIndex: nil, solarRadiation: nil, rainRate: nil, rainDay: nil))
                 return
             }
             completion(parse(data, locationName: locationName))
@@ -107,7 +108,7 @@ struct WeatherProvider: TimelineProvider {
             struct Outdoor: Decodable { let temperature: Val?; let humidity: Val? }
             struct Wind: Decodable { let wind_speed: Val?; let wind_direction: Val? }
             struct SolarUVI: Decodable { let solar: Val?; let uvi: Val? }
-            struct Rain: Decodable { let rain_rate: Val? }
+            struct Rain: Decodable { let rain_rate: Val?; let rain_day: Val? }
             struct Val: Decodable { let value: String; var d: Double? { Double(value) } }
         }
 
@@ -115,7 +116,7 @@ struct WeatherProvider: TimelineProvider {
               resp.code == 0, let d = resp.data else {
             return WeatherEntry(date: Date(), locationName: locationName,
                                 temperature: nil, humidity: nil, windSpeed: nil,
-                                windDirection: nil, uvIndex: nil, solarRadiation: nil, rainRate: nil)
+                                windDirection: nil, uvIndex: nil, solarRadiation: nil, rainRate: nil, rainDay: nil)
         }
 
         let rain = d.rainfall_piezo ?? d.rainfall
@@ -128,7 +129,8 @@ struct WeatherProvider: TimelineProvider {
             windDirection: d.wind?.wind_direction?.d,
             uvIndex: d.solar_and_uvi?.uvi?.d,
             solarRadiation: d.solar_and_uvi?.solar?.d,
-            rainRate: rain?.rain_rate?.d
+            rainRate: rain?.rain_rate?.d,
+            rainDay: rain?.rain_day?.d
         )
     }
 }
@@ -284,6 +286,182 @@ struct PWSWatch__Complications: Widget {
             .accessoryInline,
             .accessoryCorner
         ])
+    }
+}
+
+// MARK: - Rain Circular
+
+struct RainCircularView: View {
+    let entry: WeatherEntry
+
+    var body: some View {
+        VStack(spacing: 2) {
+            Image(systemName: "cloud.rain.fill")
+                .font(.system(size: 12, weight: .semibold))
+            if let r = entry.rainDay {
+                Text(r > 0 ? String(format: "%.2f\"", r) : "Dry")
+                    .font(.system(size: 14, weight: .semibold))
+            } else {
+                Text("--")
+                    .font(.system(size: 16, weight: .bold))
+            }
+        }
+        .foregroundStyle((entry.rainDay ?? 0) > 0 ? Color.blue : Color.cyan)
+        .containerBackground(.clear, for: .widget)
+    }
+}
+
+// MARK: - Wind Circular
+// Color scales with wind speed: calm → green, breezy → yellow, strong → orange, high → red.
+
+struct WindCircularView: View {
+    let entry: WeatherEntry
+
+    private var windColor: Color {
+        guard let w = entry.windSpeed else { return .gray }
+        switch w {
+        case ..<10:  return .green
+        case 10..<20: return .yellow
+        case 20..<35: return .orange
+        default:      return .red
+        }
+    }
+
+    var body: some View {
+        VStack(spacing: 2) {
+            Image(systemName: "wind")
+                .font(.system(size: 12, weight: .semibold))
+            if let w = entry.windSpeed {
+                Text("\(Int(w))")
+                    .font(.system(size: 19, weight: .bold))
+            } else {
+                Text("--")
+                    .font(.system(size: 19, weight: .bold))
+            }
+        }
+        .foregroundStyle(windColor)
+        .containerBackground(.clear, for: .widget)
+    }
+}
+
+// MARK: - UV Circular
+// Color follows the standard UV index scale: low → green, moderate → yellow, high → orange, very high → red, extreme → purple.
+
+struct UVCircularView: View {
+    let entry: WeatherEntry
+
+    private var uvColor: Color {
+        guard let uv = entry.uvIndex else { return .gray }
+        switch uv {
+        case ..<3:  return .green
+        case 3..<6: return .yellow
+        case 6..<8: return .orange
+        case 8..<11: return .red
+        default:    return .purple
+        }
+    }
+
+    var body: some View {
+        VStack(spacing: 2) {
+            Image(systemName: "sun.max.fill")
+                .font(.system(size: 12, weight: .semibold))
+            if let uv = entry.uvIndex {
+                Text(String(format: "%.0f", uv))
+                    .font(.system(size: 19, weight: .bold))
+            } else {
+                Text("--")
+                    .font(.system(size: 19, weight: .bold))
+            }
+        }
+        .foregroundStyle(uvColor)
+        .containerBackground(.clear, for: .widget)
+    }
+}
+
+// MARK: - Humidity Circular
+// Color reflects comfort: dry → orange, comfortable → green, muggy → cyan, very humid → blue.
+
+struct HumidityCircularView: View {
+    let entry: WeatherEntry
+
+    private var humidityColor: Color {
+        guard let h = entry.humidity else { return .gray }
+        switch h {
+        case ..<30:  return .orange
+        case 30..<60: return .green
+        case 60..<80: return .cyan
+        default:      return .blue
+        }
+    }
+
+    var body: some View {
+        VStack(spacing: 2) {
+            Image(systemName: "humidity.fill")
+                .font(.system(size: 12, weight: .semibold))
+            if let h = entry.humidity {
+                Text("\(Int(h))%")
+                    .font(.system(size: 17, weight: .bold))
+            } else {
+                Text("--")
+                    .font(.system(size: 19, weight: .bold))
+            }
+        }
+        .foregroundStyle(humidityColor)
+        .containerBackground(.clear, for: .widget)
+    }
+}
+
+// MARK: - Dedicated circular widgets
+
+struct PWSRainComplication: Widget {
+    let kind = "PWSRainComplication"
+
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: kind, provider: WeatherProvider()) { entry in
+            RainCircularView(entry: entry)
+        }
+        .configurationDisplayName("Rain Rate")
+        .description("Current rain rate from your personal weather station.")
+        .supportedFamilies([.accessoryCircular])
+    }
+}
+
+struct PWSWindComplication: Widget {
+    let kind = "PWSWindComplication"
+
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: kind, provider: WeatherProvider()) { entry in
+            WindCircularView(entry: entry)
+        }
+        .configurationDisplayName("Wind Speed")
+        .description("Current wind speed from your personal weather station.")
+        .supportedFamilies([.accessoryCircular])
+    }
+}
+
+struct PWSUVComplication: Widget {
+    let kind = "PWSUVComplication"
+
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: kind, provider: WeatherProvider()) { entry in
+            UVCircularView(entry: entry)
+        }
+        .configurationDisplayName("UV Index")
+        .description("Current UV index from your personal weather station.")
+        .supportedFamilies([.accessoryCircular])
+    }
+}
+
+struct PWSHumidityComplication: Widget {
+    let kind = "PWSHumidityComplication"
+
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: kind, provider: WeatherProvider()) { entry in
+            HumidityCircularView(entry: entry)
+        }
+        .configurationDisplayName("Humidity")
+        .description("Current humidity from your personal weather station.")
+        .supportedFamilies([.accessoryCircular])
     }
 }
 
