@@ -41,11 +41,6 @@ struct PreviewView: View {
                     } else if let weatherData = weatherData {
                         weatherDataView(weatherData)
                     } else {
-                        Button("Load Weather Data") {
-                            loadWeatherData()
-                        }
-                        .buttonStyle(.borderedProminent)
-                        
                         Spacer()
                     }
                 }
@@ -58,9 +53,13 @@ struct PreviewView: View {
                 }
             }
         }
+        .onAppear {
+            loadWeatherData()
+        }
         .onChange(of: selectedLocationIndex) { _, _ in
             weatherData = nil
             errorMessage = nil
+            loadWeatherData()
         }
     }
     

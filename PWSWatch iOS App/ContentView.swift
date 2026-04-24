@@ -8,12 +8,14 @@ import SwiftUI
 
 struct ContentView: View {
     @StateObject private var configManager = ConfigurationManager.shared
-    
+
     var body: some View {
-        NavigationView {
+        TabView {
             LocationConfigView()
+                .tabItem { Label("Stations", systemImage: "antenna.radiowaves.left.and.right") }
+            PreviewView()
+                .tabItem { Label("Weather", systemImage: "cloud.sun.fill") }
         }
-        .navigationTitle("PWSWatch")
         .onAppear {
             if !configManager.locations.isEmpty {
                 WatchConnectivityManager.shared.sendLocationsToWatch(configManager.locations)
