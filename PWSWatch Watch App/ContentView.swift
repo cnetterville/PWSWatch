@@ -114,8 +114,8 @@ struct WeatherStationView: View {
         isLoadingLocal = true
         localError = nil
         viewModel.fetchWeatherData(for: location)
-        // Wait for the refresh
-        try? await Task.sleep(nanoseconds: 5_000_000_000) // 5 seconds
+        // onReceive clears isLoadingLocal on success/error; this caps the spinner
+        try? await Task.sleep(for: .seconds(8))
         isLoadingLocal = false
     }
     

@@ -23,10 +23,12 @@ struct WeatherView: View {
                 }
                 .padding(.horizontal, 2)
 
-                Text(formattedUpdateTime)
-                    .font(.system(size: 10))
-                    .foregroundColor(.secondary)
-                    .padding(.bottom, 6)
+                TimelineView(.periodic(from: .now, by: 60)) { _ in
+                    Text(formattedUpdateTime)
+                        .font(.system(size: 10))
+                        .foregroundColor(.secondary)
+                }
+                .padding(.bottom, 6)
             }
         }
     }
@@ -36,14 +38,9 @@ struct WeatherView: View {
     @ViewBuilder
     private var temperatureHero: some View {
         VStack(spacing: 3) {
-            HStack(alignment: .center, spacing: 6) {
-                WeatherConditionIcon(weatherData: weatherData)
-                    .font(.system(size: 26))
-
-                if let temp = weatherData.temperature {
-                    Text("\(Int(temp.rounded()))°")
-                        .font(.system(size: 52, weight: .thin))
-                }
+            if let temp = weatherData.temperature {
+                Text("\(Int(temp.rounded()))°")
+                    .font(.system(size: 64, weight: .thin))
             }
 
             if let feelsLike = weatherData.feelsLike {
@@ -199,10 +196,7 @@ struct WeatherMetricTile: View {
         .frame(maxWidth: .infinity)
         .padding(.vertical, 10)
         .padding(.horizontal, 4)
-        .background {
-            RoundedRectangle(cornerRadius: 12)
-                .fill(Color.white.opacity(0.1))
-        }
+        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 12))
     }
 }
 
@@ -244,42 +238,14 @@ struct WindTile: View {
         .frame(maxWidth: .infinity)
         .padding(.vertical, 10)
         .padding(.horizontal, 4)
-        .background {
-            RoundedRectangle(cornerRadius: 12)
-                .fill(Color.white.opacity(0.1))
-        }
+        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 12))
     }
 
     private func compassDirection(_ degrees: Double) -> String {
         let directions = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"]
         let index = Int((degrees + 22.5) / 45.0) % 8
-        return directions[index]
+        return "From \(directions[index])"
     }
 }
 
-// MARK: - Condition Icon
 
-struct WeatherConditionIcon: View {
-    let weatherData: WeatherData
-
-    var body: some View {
-        Group {
-            if let rainRate = weatherData.rainRate, rainRate > 0 {
-                Image(systemName: "cloud.rain.fill")
-                    .foregroundColor(.blue)
-            } else if let humidity = weatherData.humidity, humidity > 80 {
-                Image(systemName: "cloud.fill")
-                    .foregroundColor(.gray)
-            } else if let solar = weatherData.solarRadiation, solar > 500 {
-                Image(systemName: "sun.max.fill")
-                    .foregroundColor(.yellow)
-            } else if let uv = weatherData.uvIndex, uv > 7 {
-                Image(systemName: "sun.max.fill")
-                    .foregroundColor(.yellow)
-            } else {
-                Image(systemName: "cloud.sun.fill")
-                    .foregroundColor(.orange)
-            }
-        }
-    }
-}
