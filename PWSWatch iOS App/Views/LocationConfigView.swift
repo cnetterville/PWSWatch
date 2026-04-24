@@ -9,16 +9,26 @@ import SwiftUI
 
 struct LocationConfigView: View {
     @StateObject private var configManager = ConfigurationManager.shared
+    @StateObject private var watchConnectivity = WatchConnectivityManager.shared
     @State private var showingAddLocation = false
 
     var body: some View {
         NavigationView {
             List {
-                Section("Configured Locations") {
+                Section {
                     ForEach(configManager.locations) { location in
                         LocationRowView(location: location)
                     }
                     .onDelete(perform: { configManager.removeLocations(at: $0) })
+                } header: {
+                    Text("Configured Locations")
+                } footer: {
+                    TimelineView(.periodic(from: .now, by: 60)) { _ in
+                        if let t = watchConnectivity.lastSyncTime {
+                            Label("Synced to Watch \(t.formatted(.relative(presentation: .named)))", systemImage: "applewatch")
+                                .font(.caption)
+                        }
+                    }
                 }
 
                 Section {

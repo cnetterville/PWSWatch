@@ -51,7 +51,7 @@ struct WeatherStationView: View {
                 if isLoadingLocal && localWeatherData == nil {
                     loadingView
                 } else if let weatherData = localWeatherData {
-                    WeatherView(weatherData: weatherData)
+                    WeatherView(weatherData: weatherData, onRefresh: { Task { await refreshData() } })
                         .refreshable {
                             await refreshData()
                         }
@@ -66,16 +66,6 @@ struct WeatherStationView: View {
             }
             .navigationTitle(location.name)
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        Task { await refreshData() }
-                    } label: {
-                        Image(systemName: "arrow.clockwise")
-                    }
-                    .disabled(isLoadingLocal)
-                }
-            }
         }
         .onAppear {
             print("WeatherStationView: Appeared for \(location.name)")

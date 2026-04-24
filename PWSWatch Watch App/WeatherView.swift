@@ -9,25 +9,39 @@ import SwiftUI
 
 struct WeatherView: View {
     let weatherData: WeatherData
+    var onRefresh: (() -> Void)? = nil
 
     private let columns = [GridItem(.flexible(), spacing: 6), GridItem(.flexible(), spacing: 6)]
 
     var body: some View {
         ScrollView {
             VStack(spacing: 10) {
+                // Timestamp + refresh at top for at-a-glance visibility
+                HStack {
+                    TimelineView(.periodic(from: .now, by: 60)) { _ in
+                        Text(formattedUpdateTime)
+                            .font(.system(size: 10))
+                            .foregroundColor(.secondary)
+                    }
+                    Spacer()
+                    if let refresh = onRefresh {
+                        Button(action: refresh) {
+                            Image(systemName: "arrow.clockwise")
+                                .font(.system(size: 11))
+                                .foregroundColor(.secondary)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+                .padding(.horizontal, 8)
+                .padding(.top, 2)
+
                 temperatureHero
-                    .padding(.top, 4)
 
                 LazyVGrid(columns: columns, spacing: 6) {
                     metricTiles
                 }
                 .padding(.horizontal, 2)
-
-                TimelineView(.periodic(from: .now, by: 60)) { _ in
-                    Text(formattedUpdateTime)
-                        .font(.system(size: 10))
-                        .foregroundColor(.secondary)
-                }
                 .padding(.bottom, 6)
             }
         }

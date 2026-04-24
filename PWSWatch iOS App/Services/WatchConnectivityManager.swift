@@ -15,6 +15,7 @@ class WatchConnectivityManager: NSObject, ObservableObject {
     @Published var isConnected: Bool = false
     @Published var isPaired: Bool = false
     @Published var isReachable: Bool = false
+    @Published var lastSyncTime: Date? = UserDefaults.standard.object(forKey: "LastWatchSyncTime") as? Date
     
     private override init() {
         super.init()
@@ -56,7 +57,10 @@ class WatchConnectivityManager: NSObject, ObservableObject {
                 "timestamp": Date().timeIntervalSince1970
             ] as [String: Any]
             
-            print("DEBUG iOS: Sending \(locations.count) locations to Watch...")
+            let syncTime = Date()
+        lastSyncTime = syncTime
+        UserDefaults.standard.set(syncTime, forKey: "LastWatchSyncTime")
+        print("DEBUG iOS: Sending \(locations.count) locations to Watch...")
             
             if WCSession.default.isReachable {
                 // Watch is reachable - send immediately with higher priority
