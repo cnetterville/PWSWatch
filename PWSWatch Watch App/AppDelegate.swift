@@ -24,7 +24,6 @@ class AppDelegate: NSObject, WKApplicationDelegate {
     
     func applicationDidBecomeActive() {
         print("AppDelegate: Application did become active")
-        WidgetCenter.shared.reloadAllTimelines()
     }
 
     func applicationWillResignActive() {

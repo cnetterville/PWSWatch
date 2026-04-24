@@ -65,14 +65,12 @@ class WeatherViewModel: ObservableObject {
             }
             .store(in: &cancellables)
         
-        // Also observe changes in the weather data cache from the connectivity manager
+        // Sync connectivity cache into local cache without triggering a redundant API fetch
         WatchConnectivityManager.shared.$weatherDataCache
             .receive(on: DispatchQueue.main)
             .sink { [weak self] newCache in
-                print("WeatherViewModel: Weather data cache updated")
+                print("WeatherViewModel: Weather data cache updated from connectivity")
                 self?.weatherDataCache = newCache
-                // Refresh the view with the new data for the current location
-                self?.refreshData()
             }
             .store(in: &cancellables)
     }
