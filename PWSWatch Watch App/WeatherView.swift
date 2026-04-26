@@ -2,13 +2,13 @@
 //  WeatherView.swift
 //  PWSWatch Watch App
 //
-//  Created by Assistant on 2025.
-//
 
 import SwiftUI
 
 struct WeatherView: View {
     let weatherData: WeatherData
+    var unitSystem: UnitSystem = .imperial
+    var isCellularMode: Bool = false
     var onRefresh: (() -> Void)? = nil
 
     private let columns = [GridItem(.flexible(), spacing: 6), GridItem(.flexible(), spacing: 6)]
@@ -16,12 +16,17 @@ struct WeatherView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 10) {
-                // Timestamp + refresh at top for at-a-glance visibility
+                // Status row: timestamp · cellular indicator · refresh button
                 HStack {
                     TimelineView(.periodic(from: .now, by: 60)) { _ in
                         Text(formattedUpdateTime)
                             .font(.system(size: 10))
-                            .foregroundColor(.secondary)
+                            .foregroundStyle(isStale ? Color.orange : Color.secondary)
+                    }
+                    if isCellularMode {
+                        Image(systemName: "antenna.radiowaves.left.and.right")
+                            .font(.system(size: 9))
+                            .foregroundStyle(.orange)
                     }
                     Spacer()
                     if let refresh = onRefresh {
@@ -43,6 +48,7 @@ struct WeatherView: View {
                 }
                 .padding(.horizontal, 2)
                 .padding(.bottom, 6)
+                .opacity(isStale ? 0.65 : 1.0)
             }
         }
     }
@@ -53,12 +59,15 @@ struct WeatherView: View {
     private var temperatureHero: some View {
         VStack(spacing: 3) {
             if let temp = weatherData.temperature {
-                Text("\(Int(temp.rounded()))°")
+                let (val, _) = UnitConverter.temperature(temp, system: unitSystem)
+                Text("\(val)°")
                     .font(.system(size: 64, weight: .thin))
+                    .foregroundStyle(tempColor(temp))
             }
 
             if let feelsLike = weatherData.feelsLike {
-                Text("Feels like \(Int(feelsLike.rounded()))°")
+                let (val, unit) = UnitConverter.temperature(feelsLike, system: unitSystem)
+                Text("Feels like \(val)\(unit)")
                     .font(.caption2)
                     .foregroundColor(.secondary)
             }
@@ -69,31 +78,45 @@ struct WeatherView: View {
 
     @ViewBuilder
     private var metricTiles: some View {
+        // Outdoor conditions
         if let humidity = weatherData.humidity {
             WeatherMetricTile(
                 icon: "humidity.fill", iconColor: .blue,
                 value: "\(Int(humidity.rounded()))", unit: "%", label: "Humidity"
             )
         }
-
         if let windSpeed = weatherData.windSpeed {
-            WindTile(speed: windSpeed, direction: weatherData.windDirection)
+            WindTile(speed: windSpeed, direction: weatherData.windDirection, unitSystem: unitSystem)
         }
-
+        if let windGust = weatherData.windGust {
+            let (val, unit) = UnitConverter.windSpeed(windGust, system: unitSystem)
+            WeatherMetricTile(
+                icon: "wind", iconColor: windGust > 25 ? .orange : .cyan,
+                value: val, unit: unit, label: "Gust"
+            )
+        }
         if let pressure = weatherData.pressure {
+            let (val, unit) = UnitConverter.pressure(pressure, system: unitSystem)
             WeatherMetricTile(
                 icon: "gauge.with.needle", iconColor: .purple,
-                value: String(format: "%.2f", pressure), unit: "in", label: "Pressure"
+                value: val, unit: unit, label: "Pressure"
+            )
+        }
+        if let dewPoint = weatherData.dewPoint {
+            let (val, unit) = UnitConverter.temperature(dewPoint, system: unitSystem)
+            WeatherMetricTile(
+                icon: "thermometer.and.liquid.waves", iconColor: .teal,
+                value: val, unit: unit, label: "Dew Point"
             )
         }
 
+        // Sun
         if let uvIndex = weatherData.uvIndex {
             WeatherMetricTile(
                 icon: "sun.max.fill", iconColor: uvColor(uvIndex),
                 value: String(format: "%.1f", uvIndex), unit: "", label: "UV Index"
             )
         }
-
         if let solar = weatherData.solarRadiation {
             WeatherMetricTile(
                 icon: "sparkles", iconColor: .yellow,
@@ -101,41 +124,37 @@ struct WeatherView: View {
             )
         }
 
-        if let dewPoint = weatherData.dewPoint {
-            WeatherMetricTile(
-                icon: "thermometer.and.liquid.waves", iconColor: .teal,
-                value: "\(Int(dewPoint.rounded()))°", unit: "", label: "Dew Point"
-            )
-        }
-
+        // Rain
         if let rainRate = weatherData.rainRate {
+            let (val, unit) = UnitConverter.rainRate(rainRate, system: unitSystem)
             WeatherMetricTile(
                 icon: "cloud.rain.fill", iconColor: rainRate > 0 ? .blue : .secondary,
-                value: String(format: "%.2f", rainRate), unit: "in/hr", label: "Rain Rate"
+                value: val, unit: unit, label: "Rain Rate"
             )
         }
-
         if let dailyRain = weatherData.dailyRain {
+            let (val, unit) = UnitConverter.rain(dailyRain, system: unitSystem)
             WeatherMetricTile(
                 icon: "drop.fill", iconColor: .cyan,
-                value: String(format: "%.2f", dailyRain), unit: "in", label: "Daily Rain"
+                value: val, unit: unit, label: "Daily Rain"
             )
         }
-
         if let hourlyRain = weatherData.rainLastHour {
+            let (val, unit) = UnitConverter.rain(hourlyRain, system: unitSystem)
             WeatherMetricTile(
                 icon: "drop.circle.fill", iconColor: .cyan,
-                value: String(format: "%.2f", hourlyRain), unit: "in", label: "Hourly Rain"
+                value: val, unit: unit, label: "Hourly Rain"
             )
         }
 
+        // Indoor
         if let indoorTemp = weatherData.indoorTemperature {
+            let (val, unit) = UnitConverter.temperature(indoorTemp, system: unitSystem)
             WeatherMetricTile(
                 icon: "house.fill", iconColor: .orange,
-                value: "\(Int(indoorTemp.rounded()))°", unit: "", label: "Indoor"
+                value: val, unit: unit, label: "Indoor"
             )
         }
-
         if let indoorHumidity = weatherData.indoorHumidity {
             WeatherMetricTile(
                 icon: "humidity", iconColor: .mint,
@@ -146,28 +165,37 @@ struct WeatherView: View {
 
     // MARK: - Helpers
 
+    private var isStale: Bool {
+        Date().timeIntervalSince(weatherData.timestamp) > 1200
+    }
+
+    private func tempColor(_ temp: Double) -> Color {
+        switch temp {
+        case ..<40:    return .blue
+        case 40..<60:  return .cyan
+        case 60..<75:  return .green
+        case 75..<90:  return .orange
+        default:       return .red
+        }
+    }
+
     private func uvColor(_ uv: Double) -> Color {
         switch uv {
-        case ..<3:  return .green
-        case 3..<6: return .yellow
-        case 6..<8: return .orange
+        case ..<3:   return .green
+        case 3..<6:  return .yellow
+        case 6..<8:  return .orange
         case 8..<11: return .red
-        default:    return .purple
+        default:     return .purple
         }
     }
 
     private var formattedUpdateTime: String {
-        let timeSince = Date().timeIntervalSince(weatherData.timestamp)
-        let minutes = Int(timeSince / 60)
-        if minutes < 1 {
-            return "Updated just now"
-        } else if minutes == 1 {
-            return "Updated 1 min ago"
-        } else if minutes < 60 {
-            return "Updated \(minutes) min ago"
-        } else {
-            let hours = minutes / 60
-            return "Updated \(hours)h ago"
+        let minutes = Int(Date().timeIntervalSince(weatherData.timestamp) / 60)
+        switch minutes {
+        case ..<1:  return "Updated just now"
+        case 1:     return "Updated 1 min ago"
+        case ..<60: return "Updated \(minutes) min ago"
+        default:    return "Updated \(minutes / 60)h ago"
         }
     }
 }
@@ -219,6 +247,11 @@ struct WeatherMetricTile: View {
 struct WindTile: View {
     let speed: Double
     let direction: Double?
+    var unitSystem: UnitSystem = .imperial
+
+    private var convertedSpeed: (value: String, unit: String) {
+        UnitConverter.windSpeed(speed, system: unitSystem)
+    }
 
     var body: some View {
         VStack(alignment: .center, spacing: 4) {
@@ -236,10 +269,10 @@ struct WindTile: View {
             }
 
             HStack(alignment: .lastTextBaseline, spacing: 1) {
-                Text("\(Int(speed.rounded()))")
+                Text(convertedSpeed.value)
                     .font(.system(size: 15, weight: .semibold, design: .rounded))
                     .foregroundColor(.primary)
-                Text("mph")
+                Text(convertedSpeed.unit)
                     .font(.system(size: 9))
                     .foregroundColor(.secondary)
             }
@@ -261,5 +294,3 @@ struct WindTile: View {
         return "From \(directions[index])"
     }
 }
-
-

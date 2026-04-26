@@ -19,13 +19,36 @@ struct WeatherEntry: TimelineEntry {
     let solarRadiation: Double?
     let rainRate: Double?
     let rainDay: Double?
+    let unitSystem: String   // "imperial" or "metric"
 
     static var placeholder: WeatherEntry {
         WeatherEntry(
             date: Date(), locationName: "Houston",
             temperature: 78, humidity: 72, windSpeed: 8,
-            windDirection: 180, uvIndex: 5, solarRadiation: 400, rainRate: 0, rainDay: 0.52
+            windDirection: 180, uvIndex: 5, solarRadiation: 400, rainRate: 0, rainDay: 0.52,
+            unitSystem: "imperial"
         )
+    }
+
+    var isMetric: Bool { unitSystem == "metric" }
+
+    var displayTemperature: String {
+        guard let t = temperature else { return "--" }
+        if isMetric { return "\(Int(((t - 32) * 5/9).rounded()))°" }
+        return "\(Int(t.rounded()))°"
+    }
+
+    var displayWindSpeed: String {
+        guard let w = windSpeed else { return "--" }
+        if isMetric { return "\(Int((w * 1.60934).rounded())) km/h" }
+        return "\(Int(w.rounded())) mph"
+    }
+
+    var displayRainDay: String {
+        guard let r = rainDay else { return "--" }
+        if r == 0 { return "Dry" }
+        if isMetric { return String(format: "%.1f mm", r * 25.4) }
+        return String(format: "%.2f\"", r)
     }
 
     var iconName: String {
@@ -64,6 +87,7 @@ struct WeatherProvider: TimelineProvider {
     private func fetchEntry(completion: @escaping (WeatherEntry) -> Void) {
         let defaults = UserDefaults(suiteName: appGroupID)
         let locationName = defaults?.string(forKey: "complication.locationName") ?? "Weather"
+        let unitSystem = defaults?.string(forKey: "unitSystem") ?? "imperial"
 
         guard
             let apiKey = defaults?.string(forKey: "complication.apiKey"), !apiKey.isEmpty,
@@ -79,16 +103,17 @@ struct WeatherProvider: TimelineProvider {
             guard let data else {
                 completion(WeatherEntry(date: Date(), locationName: locationName,
                                         temperature: nil, humidity: nil, windSpeed: nil,
-                                        windDirection: nil, uvIndex: nil, solarRadiation: nil, rainRate: nil, rainDay: nil))
+                                        windDirection: nil, uvIndex: nil, solarRadiation: nil,
+                                        rainRate: nil, rainDay: nil, unitSystem: unitSystem))
                 return
             }
-            completion(parse(data, locationName: locationName))
+            completion(parse(data, locationName: locationName, unitSystem: unitSystem))
         }.resume()
     }
 
     // MARK: - Parse
 
-    private func parse(_ data: Data, locationName: String) -> WeatherEntry {
+    private func parse(_ data: Data, locationName: String, unitSystem: String) -> WeatherEntry {
         struct Resp: Decodable {
             let code: Int
             let data: EData?
@@ -116,7 +141,8 @@ struct WeatherProvider: TimelineProvider {
               resp.code == 0, let d = resp.data else {
             return WeatherEntry(date: Date(), locationName: locationName,
                                 temperature: nil, humidity: nil, windSpeed: nil,
-                                windDirection: nil, uvIndex: nil, solarRadiation: nil, rainRate: nil, rainDay: nil)
+                                windDirection: nil, uvIndex: nil, solarRadiation: nil,
+                                rainRate: nil, rainDay: nil, unitSystem: unitSystem)
         }
 
         let rain = d.rainfall_piezo ?? d.rainfall
@@ -130,7 +156,8 @@ struct WeatherProvider: TimelineProvider {
             uvIndex: d.solar_and_uvi?.uvi?.d,
             solarRadiation: d.solar_and_uvi?.solar?.d,
             rainRate: rain?.rain_rate?.d,
-            rainDay: rain?.rain_day?.d
+            rainDay: rain?.rain_day?.d,
+            unitSystem: unitSystem
         )
     }
 }
@@ -172,7 +199,7 @@ struct CircularComplicationView: View {
     }
 
     var body: some View {
-        Text(entry.temperature.map { "\(Int($0.rounded()))°" } ?? "--")
+        Text(entry.displayTemperature)
             .font(.system(size: 36, weight: .bold, design: .rounded))
             .minimumScaleFactor(0.3)
             .scaledToFit()
@@ -189,7 +216,7 @@ struct RectangularComplicationView: View {
         VStack(alignment: .leading, spacing: 2) {
             // Row 1: temperature + location
             HStack(alignment: .lastTextBaseline) {
-                Text(entry.temperature.map { "\(Int($0.rounded()))°" } ?? "--")
+                Text(entry.displayTemperature)
                     .font(.system(size: 30, weight: .bold))
                 Spacer()
                 Text(entry.locationName)
@@ -200,15 +227,9 @@ struct RectangularComplicationView: View {
             }
             // Row 2: daily rain · wind · humidity
             HStack {
-                Label(
-                    entry.rainDay.map { $0 > 0 ? String(format: "%.2f\"", $0) : "Dry" } ?? "--",
-                    systemImage: "cloud.rain.fill"
-                )
+                Label(entry.displayRainDay, systemImage: "cloud.rain.fill")
                 Spacer()
-                Label(
-                    entry.windSpeed.map { "\(Int($0))mph" } ?? "--",
-                    systemImage: "wind"
-                )
+                Label(entry.displayWindSpeed, systemImage: "wind")
                 Spacer()
                 Label(
                     entry.humidity.map { "\(Int($0))%" } ?? "--",
@@ -228,9 +249,9 @@ struct InlineComplicationView: View {
 
     var body: some View {
         if let t = entry.temperature, let h = entry.humidity {
-            Label("\(Int(t.rounded()))° · \(Int(h.rounded()))%", systemImage: entry.iconName)
-        } else if let t = entry.temperature {
-            Label("\(Int(t.rounded()))°", systemImage: entry.iconName)
+            Label("\(entry.displayTemperature) · \(Int(h.rounded()))%", systemImage: entry.iconName)
+        } else if entry.temperature != nil {
+            Label(entry.displayTemperature, systemImage: entry.iconName)
         } else {
             Label("--°", systemImage: "thermometer")
         }
@@ -244,7 +265,7 @@ struct CornerComplicationView: View {
 
     var body: some View {
         if let t = entry.temperature {
-            Text("\(Int(t.rounded()))°")
+            Text(entry.displayTemperature)
                 .font(.system(size: 20, weight: .medium))
                 .widgetLabel {
                     Label(

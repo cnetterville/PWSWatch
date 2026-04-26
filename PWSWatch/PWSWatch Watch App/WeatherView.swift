@@ -10,6 +10,12 @@ struct WeatherView: View {
     var isCellularMode: Bool = false
     var onRefresh: (() -> Void)? = nil
 
+    @AppStorage(UnitSystem.storageKey) private var unitSystemRaw: String = UnitSystem.imperial.rawValue
+
+    private var unitSystem: UnitSystem {
+        UnitSystem(rawValue: unitSystemRaw) ?? .imperial
+    }
+
     private let columns = [GridItem(.flexible(), spacing: 6), GridItem(.flexible(), spacing: 6)]
 
     var body: some View {
@@ -58,13 +64,15 @@ struct WeatherView: View {
     private var temperatureHero: some View {
         VStack(spacing: 3) {
             if let temp = weatherData.temperature {
-                Text("\(Int(temp.rounded()))°")
+                let (val, _) = UnitConverter.temperature(temp, system: unitSystem)
+                Text("\(val)°")
                     .font(.system(size: 64, weight: .thin))
                     .foregroundStyle(tempColor(temp))
             }
 
             if let feelsLike = weatherData.feelsLike {
-                Text("Feels like \(Int(feelsLike.rounded()))°")
+                let (val, unit) = UnitConverter.temperature(feelsLike, system: unitSystem)
+                Text("Feels like \(val)\(unit)")
                     .font(.caption2)
                     .foregroundColor(.secondary)
             }
@@ -83,24 +91,27 @@ struct WeatherView: View {
             )
         }
         if let windSpeed = weatherData.windSpeed {
-            WindTile(speed: windSpeed, direction: weatherData.windDirection)
+            WindTile(speed: windSpeed, direction: weatherData.windDirection, unitSystem: unitSystem)
         }
         if let windGust = weatherData.windGust {
+            let (val, unit) = UnitConverter.windSpeed(windGust, system: unitSystem)
             WeatherMetricTile(
                 icon: "wind", iconColor: windGust > 25 ? .orange : .cyan,
-                value: "\(Int(windGust.rounded()))", unit: "mph", label: "Gust"
+                value: val, unit: unit, label: "Gust"
             )
         }
         if let pressure = weatherData.pressure {
+            let (val, unit) = UnitConverter.pressure(pressure, system: unitSystem)
             WeatherMetricTile(
                 icon: "gauge.with.needle", iconColor: .purple,
-                value: String(format: "%.2f", pressure), unit: "in", label: "Pressure"
+                value: val, unit: unit, label: "Pressure"
             )
         }
         if let dewPoint = weatherData.dewPoint {
+            let (val, unit) = UnitConverter.temperature(dewPoint, system: unitSystem)
             WeatherMetricTile(
                 icon: "thermometer.and.liquid.waves", iconColor: .teal,
-                value: "\(Int(dewPoint.rounded()))°", unit: "", label: "Dew Point"
+                value: val, unit: unit, label: "Dew Point"
             )
         }
 
@@ -120,29 +131,33 @@ struct WeatherView: View {
 
         // Rain
         if let rainRate = weatherData.rainRate {
+            let (val, unit) = UnitConverter.rainRate(rainRate, system: unitSystem)
             WeatherMetricTile(
                 icon: "cloud.rain.fill", iconColor: rainRate > 0 ? .blue : .secondary,
-                value: String(format: "%.2f", rainRate), unit: "in/hr", label: "Rain Rate"
+                value: val, unit: unit, label: "Rain Rate"
             )
         }
         if let dailyRain = weatherData.dailyRain {
+            let (val, unit) = UnitConverter.rain(dailyRain, system: unitSystem)
             WeatherMetricTile(
                 icon: "drop.fill", iconColor: .cyan,
-                value: String(format: "%.2f", dailyRain), unit: "in", label: "Daily Rain"
+                value: val, unit: unit, label: "Daily Rain"
             )
         }
         if let hourlyRain = weatherData.rainLastHour {
+            let (val, unit) = UnitConverter.rain(hourlyRain, system: unitSystem)
             WeatherMetricTile(
                 icon: "drop.circle.fill", iconColor: .cyan,
-                value: String(format: "%.2f", hourlyRain), unit: "in", label: "Hourly Rain"
+                value: val, unit: unit, label: "Hourly Rain"
             )
         }
 
         // Indoor
         if let indoorTemp = weatherData.indoorTemperature {
+            let (val, unit) = UnitConverter.temperature(indoorTemp, system: unitSystem)
             WeatherMetricTile(
                 icon: "house.fill", iconColor: .orange,
-                value: "\(Int(indoorTemp.rounded()))°", unit: "", label: "Indoor"
+                value: val, unit: unit, label: "Indoor"
             )
         }
         if let indoorHumidity = weatherData.indoorHumidity {
@@ -156,7 +171,7 @@ struct WeatherView: View {
     // MARK: - Helpers
 
     private var isStale: Bool {
-        Date().timeIntervalSince(weatherData.timestamp) > 1200 // 20 minutes
+        Date().timeIntervalSince(weatherData.timestamp) > 1200
     }
 
     private func tempColor(_ temp: Double) -> Color {
@@ -237,6 +252,11 @@ struct WeatherMetricTile: View {
 struct WindTile: View {
     let speed: Double
     let direction: Double?
+    var unitSystem: UnitSystem = .imperial
+
+    private var convertedSpeed: (value: String, unit: String) {
+        UnitConverter.windSpeed(speed, system: unitSystem)
+    }
 
     var body: some View {
         VStack(alignment: .center, spacing: 4) {
@@ -254,10 +274,10 @@ struct WindTile: View {
             }
 
             HStack(alignment: .lastTextBaseline, spacing: 1) {
-                Text("\(Int(speed.rounded()))")
+                Text(convertedSpeed.value)
                     .font(.system(size: 15, weight: .semibold, design: .rounded))
                     .foregroundColor(.primary)
-                Text("mph")
+                Text(convertedSpeed.unit)
                     .font(.system(size: 9))
                     .foregroundColor(.secondary)
             }

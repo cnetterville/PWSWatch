@@ -99,9 +99,6 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
-		E93275BD2F9AB80A00A09037 /* WeatherProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeatherProvider.swift; sourceTree = "<group>"; };
-		E93275BE2F9AB80B00A09037 /* ComplicationViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComplicationViews.swift; sourceTree = "<group>"; };
-		E93275BF2F9AB80C00A09037 /* PWSWatchComplications.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PWSWatchComplications.swift; sourceTree = "<group>"; };
 		E93275C42F9AB9A600A09037 /* PWSWatch ​ComplicationsExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = "PWSWatch ​ComplicationsExtension.appex"; sourceTree = BUILT_PRODUCTS_DIR; };
 		E93275C52F9AB9A600A09037 /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = System/Library/Frameworks/WidgetKit.framework; sourceTree = SDKROOT; };
 		E93275C72F9AB9A600A09037 /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
@@ -234,9 +231,6 @@
 		E93275BC2F9AB7E600A09037 /* PWSWatch Complications */ = {
 			isa = PBXGroup;
 			children = (
-				E93275BD2F9AB80A00A09037 /* WeatherProvider.swift */,
-				E93275BE2F9AB80B00A09037 /* ComplicationViews.swift */,
-				E93275BF2F9AB80C00A09037 /* PWSWatchComplications.swift */,
 			);
 			path = "PWSWatch Complications";
 			sourceTree = "<group>";

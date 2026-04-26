@@ -1,29 +1,56 @@
 import SwiftUI
+import WidgetKit
 
 struct ContentView: View {
     @EnvironmentObject private var viewModel: WeatherViewModel
+    @ObservedObject private var locationManager = LocationManager.shared
     @State private var currentIndex: Int = 0
-    
+
     var body: some View {
-        GeometryReader { _ in
-            TabView(selection: $currentIndex) {
-                ForEach(LocationManager.shared.availableLocations.indices, id: \.self) { index in
-                    WeatherStationView(index: index)
-                        .tag(index)
+        if locationManager.availableLocations.isEmpty {
+            emptyStateView
+        } else {
+            GeometryReader { _ in
+                TabView(selection: $currentIndex) {
+                    ForEach(locationManager.availableLocations.indices, id: \.self) { index in
+                        WeatherStationView(index: index)
+                            .tag(index)
+                    }
                 }
+                .tabViewStyle(.page)
             }
-            .tabViewStyle(.page)
+            .onChange(of: currentIndex) { oldValue, newValue in
+                guard newValue != oldValue else { return }
+                locationManager.selectedLocationIndex = newValue
+            }
+            .onAppear {
+                currentIndex = locationManager.selectedLocationIndex
+                viewModel.loadWeatherData()
+            }
         }
-        .onChange(of: currentIndex) { oldValue, newValue in
-            guard newValue != oldValue else { return }
-            print("ContentView: User swiped to index \(newValue)")
-            LocationManager.shared.selectedLocationIndex = newValue
+    }
+
+    private var emptyStateView: some View {
+        VStack(spacing: 12) {
+            if locationManager.isSyncingWithiOS {
+                ProgressView()
+                    .scaleEffect(1.2)
+                Text("Syncing with iPhone...")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            } else {
+                Image(systemName: "location.slash")
+                    .font(.system(size: 32))
+                    .foregroundStyle(.secondary)
+                Text("No Locations")
+                    .font(.headline)
+                Text("Open the iPhone app to add a weather station.")
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+            }
         }
-        .onAppear {
-            print("ContentView: Appeared, loading weather data")
-            currentIndex = LocationManager.shared.selectedLocationIndex
-            viewModel.loadWeatherData()
-        }
+        .padding()
     }
 }
 
@@ -35,114 +62,116 @@ struct WeatherStationView: View {
     @State private var localWeatherData: WeatherData?
     @State private var isLoadingLocal = false
     @State private var localError: String?
-    
+    @State private var showSettings = false
+    @AppStorage(UnitSystem.storageKey) private var unitSystemRaw: String = UnitSystem.imperial.rawValue
+
+    private var unitSystem: UnitSystem { UnitSystem(rawValue: unitSystemRaw) ?? .imperial }
+
     private var location: Location {
         LocationManager.shared.availableLocations[safe: index] ?? Location(
             name: "Default",
-            apiKey: "b1b9a2c8-4b80-4808-9e54-50d0ebe6871d",
-            applicationKey: "F82C021251403B115F393CE6FD04C895",
-            macAddress: "A0:A3:B3:7B:28:8B"
+            apiKey: "",
+            applicationKey: "",
+            macAddress: ""
         )
     }
-    
+
     var body: some View {
         NavigationView {
             VStack {
                 if isLoadingLocal && localWeatherData == nil {
                     loadingView
                 } else if let weatherData = localWeatherData {
-                    WeatherView(weatherData: weatherData, onRefresh: { Task { await refreshData() } })
-                        .refreshable {
-                            await refreshData()
-                        }
+                    WeatherView(
+                        weatherData: weatherData,
+                        unitSystem: unitSystem,
+                        isCellularMode: LocationManager.shared.isCellularMode,
+                        onRefresh: { Task { await refreshData() } }
+                    )
+                    .refreshable { await refreshData() }
                 } else {
                     noDataView
                 }
-                
-                // Show error banner if there is one (but don't hide weather data)
+
                 if let errorMessage = localError, localWeatherData != nil {
                     errorBanner(errorMessage)
                 }
             }
             .navigationTitle(location.name)
             .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button { showSettings = true } label: {
+                        Image(systemName: "gearshape")
+                            .font(.system(size: 12))
+                            .foregroundStyle(.secondary)
+                    }
+                }
+            }
+            .sheet(isPresented: $showSettings) {
+                NavigationStack { SettingsSheet() }
+            }
         }
         .onAppear {
-            print("WeatherStationView: Appeared for \(location.name)")
-            
-            // Load cached data immediately
             localWeatherData = viewModel.weatherData(for: location)
             localError = viewModel.error(for: location)
-            
-            // Fetch fresh data if none cached or if data is stale
+
             if localWeatherData == nil || shouldRefreshData() {
-                print("WeatherStationView: Loading data for \(location.name)")
                 isLoadingLocal = true
                 viewModel.fetchWeatherData(for: location)
-                
-                // Set timeout for loading state
+
                 DispatchQueue.main.asyncAfter(deadline: .now() + 10.0) {
                     isLoadingLocal = false
                 }
             }
         }
         .onReceive(viewModel.$weatherDataCache) { cache in
-            // Update local data when cache changes
             if let newData = cache[location.macAddress] {
-                print("WeatherStationView: Received data update for \(location.name)")
                 localWeatherData = newData
                 isLoadingLocal = false
             }
         }
         .onReceive(viewModel.$errorCache) { errorCache in
-            // Update local error when error cache changes
             localError = errorCache[location.macAddress]
             if localError != nil {
                 isLoadingLocal = false
             }
         }
     }
-    
+
     private func shouldRefreshData() -> Bool {
         guard let data = localWeatherData else { return true }
-        // Refresh if data is older than 5 minutes
-        let dataAge = Date().timeIntervalSince(data.timestamp)
-        return dataAge > 300
+        return Date().timeIntervalSince(data.timestamp) > 300
     }
-    
+
     private func refreshData() async {
         isLoadingLocal = true
         localError = nil
         viewModel.fetchWeatherData(for: location)
-        // onReceive clears isLoadingLocal on success/error; this caps the spinner
         try? await Task.sleep(for: .seconds(8))
         isLoadingLocal = false
     }
-    
+
     private var loadingView: some View {
         VStack(spacing: 16) {
             ProgressView()
                 .scaleEffect(1.5)
-            
             Text("Loading Weather")
                 .font(.headline)
-            
             Text(location.name)
                 .font(.caption)
                 .foregroundColor(.secondary)
         }
         .padding()
     }
-    
+
     private var noDataView: some View {
         VStack(spacing: 16) {
             Image(systemName: "cloud.bolt")
                 .font(.system(size: 48))
                 .foregroundColor(.secondary)
-            
             Text("No Weather Data")
                 .font(.headline)
-            
             if let errorMessage = localError {
                 Text(errorMessage)
                     .font(.caption)
@@ -150,7 +179,6 @@ struct WeatherStationView: View {
                     .multilineTextAlignment(.center)
                     .padding(.horizontal)
             }
-            
             Button("Retry") {
                 isLoadingLocal = true
                 localError = nil
@@ -160,13 +188,12 @@ struct WeatherStationView: View {
         }
         .padding()
     }
-    
+
     private func errorBanner(_ message: String) -> some View {
         HStack(spacing: 8) {
             Image(systemName: "exclamationmark.triangle.fill")
                 .foregroundColor(.orange)
                 .font(.caption)
-            
             Text(message)
                 .font(.caption2)
                 .foregroundColor(.secondary)
@@ -179,11 +206,38 @@ struct WeatherStationView: View {
     }
 }
 
+// MARK: - Settings Sheet
+
+struct SettingsSheet: View {
+    @AppStorage(UnitSystem.storageKey) private var unitSystemRaw: String = UnitSystem.imperial.rawValue
+
+    var body: some View {
+        List {
+            Section("Units") {
+                Picker("Unit System", selection: $unitSystemRaw) {
+                    Text("Imperial").tag(UnitSystem.imperial.rawValue)
+                    Text("Metric").tag(UnitSystem.metric.rawValue)
+                }
+                .pickerStyle(.inline)
+                .labelsHidden()
+            }
+        }
+        .navigationTitle("Settings")
+        .onChange(of: unitSystemRaw) { _, newValue in
+            // Write to App Group so the complication extension can read it
+            let groupDefaults = UserDefaults(suiteName: "group.com.nettervile.pwsview")
+            groupDefaults?.set(newValue, forKey: UnitSystem.storageKey)
+            groupDefaults?.synchronize()
+            WidgetCenter.shared.reloadAllTimelines()
+        }
+    }
+}
+
 // MARK: - Extensions
 
 extension Array {
     subscript(safe index: Int) -> Element? {
-        return indices.contains(index) ? self[index] : nil
+        indices.contains(index) ? self[index] : nil
     }
 }
 
