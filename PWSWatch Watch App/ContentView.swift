@@ -210,6 +210,7 @@ struct WeatherStationView: View {
 
 struct SettingsSheet: View {
     @AppStorage(UnitSystem.storageKey) private var unitSystemRaw: String = UnitSystem.imperial.rawValue
+    @AppStorage("complicationRefreshMinutes") private var refreshMinutes: Int = 15
 
     var body: some View {
         List {
@@ -221,12 +222,27 @@ struct SettingsSheet: View {
                 .pickerStyle(.inline)
                 .labelsHidden()
             }
+
+            Section("Complication Refresh") {
+                Picker("Interval", selection: $refreshMinutes) {
+                    Text("5 min").tag(5)
+                    Text("10 min").tag(10)
+                    Text("15 min").tag(15)
+                }
+                .pickerStyle(.inline)
+                .labelsHidden()
+            }
         }
         .navigationTitle("Settings")
         .onChange(of: unitSystemRaw) { _, newValue in
-            // Write to App Group so the complication extension can read it
             let groupDefaults = UserDefaults(suiteName: "group.com.nettervile.pwsview")
             groupDefaults?.set(newValue, forKey: UnitSystem.storageKey)
+            groupDefaults?.synchronize()
+            WidgetCenter.shared.reloadAllTimelines()
+        }
+        .onChange(of: refreshMinutes) { _, newValue in
+            let groupDefaults = UserDefaults(suiteName: "group.com.nettervile.pwsview")
+            groupDefaults?.set(newValue, forKey: "complicationRefreshMinutes")
             groupDefaults?.synchronize()
             WidgetCenter.shared.reloadAllTimelines()
         }

@@ -77,7 +77,9 @@ struct WeatherProvider: TimelineProvider {
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<WeatherEntry>) -> Void) {
         fetchEntry { entry in
-            let next = Calendar.current.date(byAdding: .minute, value: 15, to: Date()) ?? Date().addingTimeInterval(900)
+            let defaults = UserDefaults(suiteName: appGroupID)
+            let minutes = defaults?.integer(forKey: "complicationRefreshMinutes").nonZero ?? 15
+            let next = Calendar.current.date(byAdding: .minute, value: minutes, to: Date()) ?? Date().addingTimeInterval(Double(minutes) * 60)
             completion(Timeline(entries: [entry], policy: .after(next)))
         }
     }
@@ -248,7 +250,7 @@ struct InlineComplicationView: View {
     let entry: WeatherEntry
 
     var body: some View {
-        if let t = entry.temperature, let h = entry.humidity {
+        if entry.temperature != nil, let h = entry.humidity {
             Label("\(entry.displayTemperature) · \(Int(h.rounded()))%", systemImage: entry.iconName)
         } else if entry.temperature != nil {
             Label(entry.displayTemperature, systemImage: entry.iconName)
@@ -264,7 +266,7 @@ struct CornerComplicationView: View {
     let entry: WeatherEntry
 
     var body: some View {
-        if let t = entry.temperature {
+        if entry.temperature != nil {
             Text(entry.displayTemperature)
                 .font(.system(size: 20, weight: .medium))
                 .widgetLabel {
@@ -476,6 +478,12 @@ struct PWSHumidityComplication: Widget {
         .description("Current humidity from your personal weather station.")
         .supportedFamilies([.accessoryCircular])
     }
+}
+
+// MARK: - Helpers
+
+private extension Int {
+    var nonZero: Int? { self == 0 ? nil : self }
 }
 
 // MARK: - Preview
