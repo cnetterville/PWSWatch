@@ -166,10 +166,12 @@ public struct RainfallData: Codable {
 public struct WindData: Codable {
     public let wind_speed: ValueData?
     public let wind_direction: ValueData?
-    
+    public let wind_gust: ValueData?
+
     enum CodingKeys: String, CodingKey {
         case wind_speed
         case wind_direction
+        case wind_gust
     }
 }
 

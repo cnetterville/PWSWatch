@@ -221,20 +221,7 @@ class LocationManager: ObservableObject {
     }
     
     private func getDefaultLocations() -> [Location] {
-        return [
-            Location(
-                name: "Houston",
-                apiKey: "b1b9a2c8-4b80-4808-9e54-50d0ebe6871d",
-                applicationKey: "F82C021251403B115F393CE6FD04C895",
-                macAddress: "A0:A3:B3:7B:28:8B"
-            ),
-            Location(
-                name: "Valle Dorado",
-                apiKey: "b1b9a2c8-4b80-4808-9e54-50d0ebe6871d",
-                applicationKey: "F82C021251403B115F393CE6FD04C895",
-                macAddress: "DC:DA:0C:F6:05:3C"
-            )
-        ]
+        return []
     }
     
     // MARK: - Location Navigation
@@ -249,12 +236,7 @@ class LocationManager: ObservableObject {
     }
     
     private func getDefaultLocation() -> Location {
-        return Location(
-            name: "Default",
-            apiKey: "b1b9a2c8-4b80-4808-9e54-50d0ebe6871d",
-            applicationKey: "F82C021251403B115F393CE6FD04C895",
-            macAddress: "A0:A3:B3:7B:28:8B"
-        )
+        return Location(name: "Weather", apiKey: "", applicationKey: "", macAddress: "")
     }
     
     func nextLocation() {
@@ -290,6 +272,7 @@ class LocationManager: ObservableObject {
 
     private func writeCurrentLocationToAppGroup() {
         let loc = currentLocation
+        guard !loc.macAddress.isEmpty else { return }
         let defaults = UserDefaults(suiteName: "group.com.nettervile.pwsview")
         defaults?.set(loc.name, forKey: "complication.locationName")
         defaults?.set(loc.apiKey, forKey: "complication.apiKey")

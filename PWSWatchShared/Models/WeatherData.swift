@@ -17,6 +17,7 @@ public struct WeatherData: Identifiable, Codable {
     public let pressure: Double?
     public let windSpeed: Double?
     public let windDirection: Double?
+    public let windGust: Double?
     public let uvIndex: Double?
     public let solarRadiation: Double?
     public let rainRate: Double?
@@ -43,6 +44,7 @@ public struct WeatherData: Identifiable, Codable {
         pressure: Double? = nil,
         windSpeed: Double? = nil,
         windDirection: Double? = nil,
+        windGust: Double? = nil,
         uvIndex: Double? = nil,
         solarRadiation: Double? = nil,
         rainRate: Double? = nil,
@@ -65,6 +67,7 @@ public struct WeatherData: Identifiable, Codable {
         self.pressure = pressure
         self.windSpeed = windSpeed
         self.windDirection = windDirection
+        self.windGust = windGust
         self.uvIndex = uvIndex
         self.solarRadiation = solarRadiation
         self.rainRate = rainRate
@@ -89,6 +92,7 @@ public struct WeatherData: Identifiable, Codable {
         case pressure
         case windSpeed
         case windDirection
+        case windGust
         case uvIndex
         case solarRadiation
         case rainRate
@@ -232,10 +236,12 @@ public struct RainfallData: Codable {
 public struct WindData: Codable {
     public let wind_speed: ValueData?
     public let wind_direction: ValueData?
-    
+    public let wind_gust: ValueData?
+
     enum CodingKeys: String, CodingKey {
         case wind_speed
         case wind_direction
+        case wind_gust
     }
 }
 
@@ -278,6 +284,7 @@ extension EcowittData {
             pressure: pressure?.relative?.doubleValue,
             windSpeed: wind?.wind_speed?.doubleValue,
             windDirection: wind?.wind_direction?.doubleValue,
+            windGust: wind?.wind_gust?.doubleValue,
             uvIndex: solar_and_uvi?.uvi?.doubleValue,
             solarRadiation: solar_and_uvi?.solar?.doubleValue,
             rainRate: rainfallSource?.rain_rate?.doubleValue,

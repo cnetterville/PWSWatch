@@ -85,6 +85,12 @@ struct WeatherView: View {
         if let windSpeed = weatherData.windSpeed {
             WindTile(speed: windSpeed, direction: weatherData.windDirection)
         }
+        if let windGust = weatherData.windGust {
+            WeatherMetricTile(
+                icon: "wind", iconColor: windGust > 25 ? .orange : .cyan,
+                value: "\(Int(windGust.rounded()))", unit: "mph", label: "Gust"
+            )
+        }
         if let pressure = weatherData.pressure {
             WeatherMetricTile(
                 icon: "gauge.with.needle", iconColor: .purple,

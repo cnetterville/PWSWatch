@@ -136,6 +136,10 @@ struct PreviewView: View {
                     WeatherCard(title: "Wind Speed", value: String(format: "%.1f mph", windSpeed),
                                 icon: "wind", iconColor: .cyan)
                 }
+                if let windGust = data.windGust {
+                    WeatherCard(title: "Wind Gust", value: String(format: "%.1f mph", windGust),
+                                icon: "wind", iconColor: windGust > 25 ? .orange : .cyan)
+                }
                 if let uvIndex = data.uvIndex {
                     WeatherCard(title: "UV Index", value: String(format: "%.1f", uvIndex),
                                 icon: "sun.max.fill", iconColor: uvColor(uvIndex))
