@@ -40,7 +40,7 @@ struct AddLocationView: View {
                 }
                 
                 Section {
-                    Button(action: testConnection) {
+                    Button { Task { await testConnection() } } label: {
                         HStack {
                             if isTesting {
                                 ProgressView().scaleEffect(0.8)
@@ -113,7 +113,7 @@ struct AddLocationView: View {
         dismiss()
     }
 
-    private func testConnection() {
+    private func testConnection() async {
         isTesting = true
         testSucceeded = nil
         let candidate = ConfigurableLocation(
@@ -122,19 +122,16 @@ struct AddLocationView: View {
             applicationKey: applicationKey.trimmingCharacters(in: .whitespacesAndNewlines),
             macAddress: macAddress.trimmingCharacters(in: .whitespacesAndNewlines)
         )
-        WeatherService.shared.fetchWeatherData(for: candidate.toLegacyLocation()) { result in
-            DispatchQueue.main.async {
-                isTesting = false
-                switch result {
-                case .success(let data):
-                    testSucceeded = true
-                    let temp = data.temperature.map { "\(Int($0.rounded()))°F" } ?? "Connected"
-                    testMessage = "Connected — \(temp)"
-                case .failure(let error):
-                    testSucceeded = false
-                    testMessage = error.localizedDescription
-                }
-            }
+        do {
+            let data = try await WeatherService.shared.fetchWeatherData(for: candidate.toLegacyLocation())
+            isTesting = false
+            testSucceeded = true
+            let temp = data.temperature.map { "\(Int($0.rounded()))°F" } ?? "Connected"
+            testMessage = "Connected — \(temp)"
+        } catch {
+            isTesting = false
+            testSucceeded = false
+            testMessage = error.localizedDescription
         }
     }
 }
